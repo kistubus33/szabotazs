@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="hu" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vak Szabotázs – Társasjáték Segédlet</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.25s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(8px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        /* Kártya tartás vizuális visszajelzés */
+        .hold-card {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+            touch-action: none;
+        }
+        .hold-card:active, .hold-card.is-holding {
+            transform: scale(0.98);
+        }
+        /* QR kód konténer fehér keret a biztos beolvasásért */
+        #qrcode img, #qrcode canvas {
+            margin: 0 auto;
+            border-radius: 0.75rem;
+        }
+        /* Görgetősáv elrejtése mobil nézetben ahol kell */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-100 antialiased">
+
+    <!-- Értesítő Toast / Üzenetdoboz (alert() helyett) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-sm px-4 pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Megerősítő Modális Ablak (confirm() helyett) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-fade-in">
+            <h3 id="confirm-title" class="text-lg font-bold text-white mb-2 font-display">Megerősítés</h3>
+            <p id="confirm-message" class="text-slate-300 text-sm mb-6 leading-relaxed"></p>
+            <div class="flex gap-3 justify-end">
+                <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm transition">
+                    Mégse
+                </button>
+                <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm transition shadow-lg shadow-rose-900/30">
+                    Igen, mehet
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fejléc -->
+    <header class="w-full border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="handleLogoClick()">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-rose-950/50">
+                    <i data-lucide="venetian-mask" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg tracking-tight text-white leading-none">Vak Szabotázs</h1>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Társasjáték segédlet</p>
+                </div>
+            </div>
+            <div id="header-room-badge" class="hidden items-center gap-2">
+                <span class="text-xs text-slate-400 hidden sm:inline">Szoba:</span>
+                <span id="header-room-code" class="font-mono font-bold text-sm px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-indigo-400 tracking-wider"></span>
+                <button onclick="leaveRoomPrompt()" title="Kilépés a szobából" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-rose-400 transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Fő tartalmi terület -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 flex flex-col justify-center">
+
+        <!-- 0. Betöltő nézet -->
+        <section id="view-loading" class="flex flex-col items-center justify-center py-20 text-center">
+            <div class="w-12 h-12 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
+            <p class="text-slate-400 text-sm font-medium">Kapcsolódás a szerverhez...</p>
+        </section>
+
+        <!-- 1. Kezdőképernyő -->
+        <section id="view-home" class="hidden animate-fade-in space-y-6">
+            <div class="text-center space-y-3 py-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-medium">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span>Valós idejű szereposztás & szavazás</span>
+                </div>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                    Oldjátok meg együtt.<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-fuchsia-400 to-indigo-400">De ne bízz senkiben.</span>
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base max-w-md mx-auto leading-relaxed">
+                    Az imposztorok nem ismerik egymást, a kiesők pedig nem fedhetik fel a szerepüket a játék legvégéig.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Új játék létrehozása (Játékmester) -->
+                <button id="btn-create-room" onclick="createRoom()" class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 p-6 text-left shadow-xl shadow-indigo-950/40 hover:from-indigo-500 hover:to-violet-600 transition-all active:scale-[0.99] border border-indigo-400/20">
+                    <div class="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="crown" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-white mb-1">Új játék létrehozása</h3>
+                    <p class="text-indigo-100/80 text-sm leading-relaxed">Játékmesterként szobát nyitsz, QR-kódot kapsz, és irányítod a köröket.</p>
+                </button>
+
+                <!-- Csatlakozás kóddal -->
+                <button onclick="showJoinView()" class="group relative overflow-hidden rounded-2xl bg-slate-900/90 hover:bg-slate-800/90 p-6 text-left shadow-xl border border-slate-800 hover:border-slate-700 transition-all active:scale-[0.99]">
+                    <div class="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i data-lucide="qr-code" class="w-6 h-6 text-rose-400"></i>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-white mb-1">Csatlakozás kóddal</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Lépj be egy meglévő játékba a 6 jegyű szobakóddal vagy QR-kóddal.</p>
+                </button>
+            </div>
+
+            <!-- Rövid játékszabály emlékeztető -->
+            <div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 space-y-3">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                    <i data-lucide="book-open" class="w-4 h-4 text-indigo-400"></i>
+                    Hogyan működik?
+                </h4>
+                <ul class="space-y-2 text-sm text-slate-300">
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                        <span><strong>Megoldók:</strong> Közösen dolgoznak az asztali/szóbeli probléma megoldásán.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                        <span><strong>Vak Imposztorok:</strong> Észrevétlenül szabotálnak, de <em>nem tudják egymásról</em>, kik a többiek.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                        <span><strong>Titkos kiesés:</strong> A kiszavazott játékos kiesik, de a szerepe <em>rejtve marad a játék végéig</em>.</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 2. Csatlakozási képernyő (Játékos) -->
+        <section id="view-join" class="hidden animate-fade-in max-w-md mx-auto w-full">
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 sm:p-8 shadow-2xl space-y-6">
+                <div class="flex items-center justify-between">
+                    <button onclick="switchView('home')" class="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Vissza</span>
+                    </button>
+                    <span class="text-xs font-medium text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full border border-indigo-500/20">Játékos belépés</span>
+                </div>
+
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-white">Csatlakozás a szobához</h2>
+                    <p class="text-slate-400 text-sm mt-1">Add meg a szobakódot és a nevedet, amivel a többiek látni fognak.</p>
+                </div>
+
+                <form onsubmit="handleJoinSubmit(event)" class="space-y-4">
+                    <div>
+                        <label for="input-room-code" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Szobakód (6 karakter)</label>
+                        <input type="text" id="input-room-code" maxlength="6" required placeholder="PL. A7X9K2"
+                            class="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-white font-mono text-xl tracking-[0.25em] uppercase text-center outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="input-player-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">A te neved</label>
+                        <input type="text" id="input-player-name" maxlength="20" required placeholder="Írd be a neved..."
+                            class="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-white text-base outline-none transition">
+                    </div>
+
+                    <button type="submit" id="btn-join-submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-base shadow-lg shadow-indigo-950/50 transition active:scale-[0.99] flex items-center justify-center gap-2">
+                        <span>Belépés a játékba</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. JÁTÉKMESTER (HOST) NÉZET -->
+        <section id="view-host" class="hidden animate-fade-in space-y-5">
+            
+            <!-- 3A. HOST LOBBI -->
+            <div id="host-lobby-panel" class="space-y-5">
+                <!-- QR és Szobakód kártya -->
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-xl">
+                    <div class="flex flex-col sm:flex-row items-center gap-6">
+                        <div class="bg-white p-3 rounded-2xl shadow-inner shrink-0">
+                            <div id="qrcode"></div>
+                        </div>
+                        <div class="flex-1 text-center sm:text-left space-y-3 w-full">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-semibold">
+                                <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+                                <span>Játékmester vezérlőpult</span>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Szobakód</p>
+                                <div class="flex items-center justify-center sm:justify-start gap-3 mt-1">
+                                    <span id="host-display-code" class="font-mono text-3xl sm:text-4xl font-extrabold tracking-[0.2em] text-white">------</span>
+                                    <button onclick="copyRoomCode()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition" title="Kód másolása">
+                                        <i data-lucide="copy" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                A játékosok olvassák be a QR-kódot a telefonjukkal, vagy írják be a kódot a kezdőképernyőn.
+                            </p>
+                            <button onclick="copyInviteLink()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-semibold transition">
+                                <i data-lucide="link" class="w-4 h-4"></i>
+                                <span>Meghívó link másolása</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Imposztor szám beállító -->
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="venetian-mask" class="w-5 h-5 text-rose-400"></i>
+                            <h3 class="font-bold text-white">Imposztorok száma</h3>
+                        </div>
+                        <p id="host-impostor-hint" class="text-xs text-slate-400 mt-1">Ajánlott: 1 imposztor (3–5 fő esetén)</p>
+                    </div>
+                    <div class="flex items-center gap-3 self-end sm:self-auto">
+                        <button onclick="adjustImpostorCount(-1)" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold text-xl flex items-center justify-center transition">
+                            -
+                        </button>
+                        <div class="w-14 text-center">
+                            <span id="host-impostor-count" class="font-display text-2xl font-bold text-rose-400">1</span>
+                        </div>
+                        <button onclick="adjustImpostorCount(1)" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold text-xl flex items-center justify-center transition">
+                            +
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Csatlakozott játékosok listája -->
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-white flex items-center gap-2">
+                            <i data-lucide="users" class="w-5 h-5 text-indigo-400"></i>
+                            <span>Csatlakozott játékosok</span>
+                        </h3>
+                        <span id="host-player-count-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">0 fő</span>
+                    </div>
+
+                    <div id="host-lobby-players" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Játékos kártyák ide renderelődnek -->
+                    </div>
+                    <!-- Tesztbot hozzáadása (Helyi tesztmódban) -->
+                    <div id="host-demo-bot-bar" class="hidden pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                        <span class="text-xs text-slate-400">Helyi tesztmód aktív (másik böngészőfülről is csatlakozhatsz!)</span>
+                        <button onclick="addDemoBot()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
+                            <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+                            <span>+ Tesztjátékos</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Indítás gomb -->
+                <div class="pt-1">
+                    <button id="btn-start-game" onclick="startGame()" disabled class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-bold text-lg shadow-xl shadow-emerald-950/30 transition-all flex items-center justify-center gap-2.5">
+                        <i data-lucide="play" class="w-5 h-5"></i>
+                        <span id="btn-start-game-text">Legalább 3 játékos szükséges</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3B. HOST AKTÍV JÁTÉKMENET (PLAYING / VOTING) -->
+            <div id="host-game-panel" class="hidden space-y-5">
+                <!-- Állapot & Időzítő sáv -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Kör számláló -->
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Aktuális kör</span>
+                            <div class="font-display text-3xl font-bold text-white mt-0.5"><span id="host-round-num">1</span>. kör</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeRound(-1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition" title="Előző kör">
+                                <i data-lucide="minus" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="changeRound(1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center transition" title="Következő kör">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Vita időzítő -->
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Vita időzítő</span>
+                            <div id="host-timer-display" class="font-mono text-3xl font-bold text-indigo-400 mt-0.5">03:00</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="btn-timer-toggle" onclick="toggleTimer()" class="w-11 h-11 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center transition shadow-lg shadow-indigo-950/50" title="Indítás / Szünet">
+                                <i id="icon-timer-toggle" data-lucide="play" class="w-5 h-5"></i>
+                            </button>
+                            <button onclick="resetTimer()" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition" title="Alaphelyzet (3:00)">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Szavazás vezérlő doboz -->
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="vote" class="w-5 h-5 text-amber-400"></i>
+                            <h3 class="font-bold text-white">Szavazás irányítása</h3>
+                        </div>
+                        <span id="host-phase-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            Problémamegoldás / Vita
+                        </span>
+                    </div>
+
+                    <!-- Ha vita fázis van -->
+                    <div id="host-vote-start-area" class="space-y-3">
+                        <p class="text-sm text-slate-400">
+                            Ha lejárt a vita ideje, indíts szavazást. A még játékban lévő játékosok telefonján megjelenik a szavazólap.
+                        </p>
+                        <button onclick="startVoting()" class="w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-base shadow-lg shadow-amber-950/40 transition flex items-center justify-center gap-2">
+                            <i data-lucide="vote" class="w-5 h-5"></i>
+                            <span>Szavazás indítása</span>
+                        </button>
+                    </div>
+
+                    <!-- Ha szavazás fázis van -->
+                    <div id="host-vote-active-area" class="hidden space-y-4">
+                        <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-bold text-amber-300">Szavazás folyamatban...</p>
+                                <p class="text-xs text-amber-200/70 mt-0.5">A játékosok a telefonjukon adják le a voksukat.</p>
+                            </div>
+                            <div class="text-right">
+                                <span id="host-vote-progress" class="font-mono text-2xl font-extrabold text-white">0 / 0</span>
+                                <p class="text-[11px] text-slate-400">szavazat</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button onclick="closeVoting()" class="flex-1 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-950/40 transition flex items-center justify-center gap-2">
+                                <i data-lucide="gavel" class="w-4 h-4"></i>
+                                <span>Szavazás lezárása és kiértékelés</span>
+                            </button>
+                            <button onclick="cancelVoting()" class="px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-sm transition">
+                                Mégse
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Utolsó szavazás eredménye -->
+                    <div id="host-last-vote-result" class="hidden p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Utolsó szavazás eredménye:</span>
+                        <p id="host-last-vote-text" class="text-sm font-semibold text-white"></p>
+                    </div>
+                </div>
+
+                <!-- Játékosok állapota (Szerepek REJTVE a szabály szerint!) -->
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-white flex items-center gap-2">
+                            <i data-lucide="users" class="w-5 h-5 text-indigo-400"></i>
+                            <span>Játékosok állapota</span>
+                        </h3>
+                        <span class="text-xs text-slate-400">A szerepek rejtve vannak a végéig</span>
+                    </div>
+
+                    <div id="host-active-players" class="space-y-2.5">
+                        <!-- Játékosok státusza (Aktív / Kiesett - Szerepe rejtve) -->
+                    </div>
+                </div>
+
+                <!-- Játék vége gomb -->
+                <div class="pt-2">
+                    <button onclick="confirmEndGame()" class="w-full py-4 rounded-2xl bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-700/60 text-rose-400 hover:text-rose-300 font-bold text-base transition flex items-center justify-center gap-2">
+                        <i data-lucide="eye" class="w-5 h-5"></i>
+                        <span>Játék vége / Szerepek felfedése</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3C. HOST JÁTÉK VÉGE (ENDED) -->
+            <div id="host-ended-panel" class="hidden space-y-5">
+                <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950/40 border border-indigo-500/30 p-6 text-center space-y-2">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Játék vége – Leleplezés!</h2>
+                    <p class="text-slate-400 text-sm">Mindenki szerepe felfedésre került a saját telefonján és itt is.</p>
+                </div>
+
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+                    <h3 class="font-bold text-white text-sm uppercase tracking-wider text-slate-400">Végső szereposztás</h3>
+                    <div id="host-revealed-players" class="space-y-2.5">
+                        <!-- Felfedett szerepek -->
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="restartSameGroup()" class="flex-1 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-base shadow-xl shadow-indigo-950/40 transition flex items-center justify-center gap-2">
+                        <i data-lucide="shuffle" class="w-5 h-5"></i>
+                        <span>Új kör ugyanazzal a csapattal</span>
+                    </button>
+                    <button onclick="returnToLobby()" class="px-5 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+                        Vissza a lobbiba
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 4. JÁTÉKOS (PLAYER) NÉZET -->
+        <section id="view-player" class="hidden animate-fade-in space-y-5 max-w-md mx-auto w-full">
+
+            <!-- 4A. JÁTÉKOS LOBBI -->
+            <div id="player-lobby-panel" class="space-y-5">
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 text-center space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/25 text-indigo-400 flex items-center justify-center mx-auto animate-pulse-slow">
+                        <i data-lucide="hourglass" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="font-display text-xl font-bold text-white">Várakozás a játékmesterre...</h2>
+                    <p class="text-sm text-slate-400">Sikeresen csatlakoztál <strong id="player-my-name-display" class="text-white"></strong> néven. Hamarosan indul a játék!</p>
+                </div>
+
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-sm text-slate-300">Játékosok a szobában</h3>
+                        <span id="player-lobby-count" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">0 fő</span>
+                    </div>
+                    <div id="player-lobby-list" class="space-y-2">
+                        <!-- Játékosok listája -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4B. JÁTÉKOS AKTÍV JÁTÉK (PLAYING / VOTING) -->
+            <div id="player-game-panel" class="hidden space-y-5">
+                
+                <!-- Felső státusz sáv -->
+                <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="font-display font-bold text-white text-sm"><span id="player-round-num">1</span>. kör</span>
+                    </div>
+                    <div id="player-status-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
+                        Vita folyamatban
+                    </div>
+                </div>
+
+                <!-- KIESETT ÁLLAPOT ÉRTESÍTÉS (Ha a játékos kiesett) -->
+                <div id="player-eliminated-banner" class="hidden rounded-2xl bg-slate-900/95 border-2 border-slate-700 p-6 text-center space-y-3 shadow-xl">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+                        <i data-lucide="user-x" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-white">Kiestél a játékból!</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        A többiek kiszavaztak. A szabályok értelmében <strong>nem árulhatod el</strong>, hogy Megoldó vagy Imposztor voltál, és nem szólhatsz bele a vitába!
+                    </p>
+                    <div class="inline-block px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-semibold">
+                        Szereped rejtve marad a játék végéig
+                    </div>
+                </div>
+
+                <!-- TITKOS SZEREPKÁRTYA (Nyomva tartásra felfedhető) -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between px-1">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Titkos személyazonosság</span>
+                        <span class="text-xs text-slate-500">Tartsd nyomva a megtekintéshez</span>
+                    </div>
+
+                    <div id="secret-role-card"
+                        onmousedown="revealCard(true)"
+                        onmouseup="revealCard(false)"
+                        onmouseleave="revealCard(false)"
+                        ontouchstart="revealCard(true)"
+                        ontouchend="revealCard(false)"
+                        ontouchcancel="revealCard(false)"
+                        class="hold-card relative overflow-hidden rounded-3xl border-2 border-slate-700/80 bg-slate-900 min-h-[250px] flex flex-col items-center justify-center p-6 text-center cursor-pointer shadow-2xl">
+                        
+                        <!-- Fedlap (Alapállapot: rejtett) -->
+                        <div id="card-cover" class="space-y-4 pointer-events-none">
+                            <div class="w-16 h-16 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center mx-auto text-indigo-400">
+                                <i data-lucide="fingerprint" class="w-9 h-9"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-white">Kártya megtekintése</h3>
+                                <p class="text-sm text-slate-400 mt-1">Tartsd nyomva az ujjad a kijelzőn</p>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800/90 text-xs text-slate-400">
+                                <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                                <span>Engedd el az elrejtéshez</span>
+                            </span>
+                        </div>
+
+                        <!-- Felfedett tartalom: MEGOLDÓ -->
+                        <div id="card-content-solver" class="hidden space-y-3 pointer-events-none">
+                            <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center mx-auto text-emerald-300">
+                                <i data-lucide="shield-check" class="w-9 h-9"></i>
+                            </div>
+                            <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+                                Csapattag
+                            </div>
+                            <h3 class="font-display text-2xl font-extrabold text-white">Megoldó vagy!</h3>
+                            <p class="text-sm text-emerald-100/90 leading-relaxed">
+                                Dolgozz együtt a többiekkel a probléma megoldásán, és leplezd le a szabotőröket.
+                            </p>
+                        </div>
+
+                        <!-- Felfedett tartalom: IMPOSZTOR -->
+                        <div id="card-content-impostor" class="hidden space-y-3 pointer-events-none">
+                            <div class="w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center mx-auto text-rose-300">
+                                <i data-lucide="venetian-mask" class="w-9 h-9"></i>
+                            </div>
+                            <div class="inline-block px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-wider">
+                                Szabotőr
+                            </div>
+                            <h3 class="font-display text-2xl font-extrabold text-white">Imposztor vagy!</h3>
+                            <p class="text-sm text-rose-100/90 leading-relaxed">
+                                Szabotáld a megoldást észrevétlenül. <strong>Nem tudod, kik a többi imposztorok!</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SZAVAZÓ PANEL (Csak voting fázisban, és ha még játékban van) -->
+                <div id="player-voting-box" class="hidden rounded-2xl bg-slate-900 border-2 border-amber-500/50 p-5 space-y-4 shadow-xl shadow-amber-950/20">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="vote" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-white text-lg">Titkos szavazás</h3>
+                            <p class="text-xs text-slate-400">Kit szavazol ki a körből?</p>
+                        </div>
+                    </div>
+
+                    <div id="player-vote-options" class="space-y-2">
+                        <!-- Szavazási opciók -->
+                    </div>
+
+                    <p id="player-vote-confirmed-msg" class="hidden text-center text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 py-2.5 rounded-xl">
+                        ✓ Szavazatod rögzítve! Várakozás a lezárásra...
+                    </p>
+                </div>
+
+                <!-- Utolsó szavazás eredménye a játékosnál is -->
+                <div id="player-last-vote-result" class="hidden rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Legutóbbi szavazás:</span>
+                    <p id="player-last-vote-text" class="text-sm font-semibold text-white"></p>
+                </div>
+
+                <!-- Játékosok listája a játékos nézetben (szerepek rejtve!) -->
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-slate-400">Résztvevők állapota</h3>
+                    <div id="player-active-roster" class="space-y-2">
+                        <!-- Résztvevők -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4C. JÁTÉKOS JÁTÉK VÉGE (ENDED) -->
+            <div id="player-ended-panel" class="hidden space-y-5">
+                <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950/50 border border-indigo-500/30 p-6 text-center space-y-2">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="sparkles" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="font-display text-2xl font-bold text-white">Vége a játéknak!</h2>
+                    <p class="text-sm text-slate-300">Íme a teljes igazság – ki volt Megoldó és ki Imposztor:</p>
+                </div>
+
+                <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-2.5">
+                    <div id="player-revealed-list" class="space-y-2.5">
+                        <!-- Szerepek listája -->
+                    </div>
+                </div>
+
+                <p class="text-center text-xs text-slate-400">
+                    Várakozás a játékmesterre, ha új kört indít...
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Lábléc -->
+    <footer class="w-full py-4 text-center text-xs text-slate-600 border-t border-slate-900/80">
+        Vak Szabotázs • Társasjáték segédlet
+    </footer>
+
+    <!-- Firebase SDK és Alkalmazás Logika -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Környezeti változók és Adatbázis Réteg (Firestore + Helyi Fallback) ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'vak-szabotazs-app';
+
+        // Alapértelmezett Firebase konfiguráció (szabotazs-510c3)
+        const defaultFirebaseConfig = {
+            apiKey: "AIzaSyChggjS98O3CR1Oi8A5wVLfqcdAPEvg9Ok",
+            authDomain: "szabotazs-510c3.firebaseapp.com",
+            projectId: "szabotazs-510c3",
+            storageBucket: "szabotazs-510c3.firebasestorage.app",
+            messagingSenderId: "570431739684",
+            appId: "1:570431739684:web:8bdc56b7a0285a8576c5b1",
+            measurementId: "G-YEFMGMR27N"
+        };
+
+        let parsedFirebaseConfig = defaultFirebaseConfig;
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                const envConfig = typeof __firebase_config === 'string'
+                    ? JSON.parse(__firebase_config)
+                    : __firebase_config;
+                if (envConfig && envConfig.apiKey && envConfig.projectId) {
+                    parsedFirebaseConfig = envConfig;
+                }
+            }
+        } catch (e) {
+            parsedFirebaseConfig = defaultFirebaseConfig;
+        }
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+// ... existing code ... -->
