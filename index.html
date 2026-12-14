@@ -55,18 +55,17 @@
         }
         /* Kártya tartás vizuális visszajelzés */
         .hold-card {
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
             touch-action: none;
         }
         .hold-card:active, .hold-card.is-holding {
             transform: scale(0.98);
         }
-        /* QR kód konténer fehér keret a biztos beolvasásért */
+        /* QR kód konténer formázás */
         #qrcode img, #qrcode canvas {
             margin: 0 auto;
             border-radius: 0.75rem;
         }
-        /* Görgetősáv elrejtése mobil nézetben ahol kell */
         ::-webkit-scrollbar {
             width: 6px;
         }
@@ -81,8 +80,24 @@
 </head>
 <body class="min-h-screen flex flex-col bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-100 antialiased">
 
-    <!-- Értesítő Toast / Üzenetdoboz (alert() helyett) -->
+    <!-- Értesítő Toast konténer -->
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-sm px-4 pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Állandó Firebase Hibajelző Sáv (ha Auth vagy Firestore hiba lép fel, de nem blokkolja az oldalt) -->
+    <div id="firebase-error-banner" class="hidden bg-rose-950/95 border-b border-rose-500/50 text-rose-100 px-4 py-3 text-xs sm:text-sm z-40">
+        <div class="max-w-3xl mx-auto flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+                <div>
+                    <p id="firebase-error-title" class="font-bold text-rose-200">Adatbázis kapcsolat figyelmeztetés</p>
+                    <p id="firebase-error-desc" class="text-rose-200/90 mt-0.5 leading-relaxed"></p>
+                </div>
+            </div>
+            <button onclick="document.getElementById('firebase-error-banner').classList.add('hidden')" class="p-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-200 shrink-0" title="Bezárás">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
 
     <!-- Megerősítő Modális Ablak (confirm() helyett) -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
@@ -101,17 +116,21 @@
     </div>
 
     <!-- Fejléc -->
-    <header class="w-full border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+    <header class="w-full border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 cursor-pointer" onclick="handleLogoClick()">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-rose-950/50">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-rose-950/50 shrink-0">
                     <i data-lucide="venetian-mask" class="w-5 h-5 text-white"></i>
                 </div>
                 <div>
                     <h1 class="font-display font-bold text-lg tracking-tight text-white leading-none">Vak Szabotázs</h1>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Társasjáték segédlet</p>
+                    <div class="flex items-center gap-1.5 mt-1">
+                        <span id="connection-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="connection-status-text" class="text-[11px] text-slate-400">Csatlakozás...</span>
+                    </div>
                 </div>
             </div>
+
             <div id="header-room-badge" class="hidden items-center gap-2">
                 <span class="text-xs text-slate-400 hidden sm:inline">Szoba:</span>
                 <span id="header-room-code" class="font-mono font-bold text-sm px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-indigo-400 tracking-wider"></span>
@@ -125,18 +144,12 @@
     <!-- Fő tartalmi terület -->
     <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 flex flex-col justify-center">
 
-        <!-- 0. Betöltő nézet -->
-        <section id="view-loading" class="flex flex-col items-center justify-center py-20 text-center">
-            <div class="w-12 h-12 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
-            <p class="text-slate-400 text-sm font-medium">Kapcsolódás a szerverhez...</p>
-        </section>
-
-        <!-- 1. Kezdőképernyő -->
-        <section id="view-home" class="hidden animate-fade-in space-y-6">
-            <div class="text-center space-y-3 py-4">
+        <!-- 1. Kezdőképernyő (Azonnal megjelenik, nem blokkolja az Auth) -->
+        <section id="view-home" class="animate-fade-in space-y-6">
+            <div class="text-center space-y-3 py-2">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-medium">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                    <span>Valós idejű szereposztás & szavazás</span>
+                    <span>Valós idejű szereposztás & titkos szavazás</span>
                 </div>
                 <h2 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
                     Oldjátok meg együtt.<br>
@@ -148,22 +161,22 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- Új játék létrehozása (Játékmester) -->
+                <!-- Új játék indítása (Játékmester) -->
                 <button id="btn-create-room" onclick="createRoom()" class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 p-6 text-left shadow-xl shadow-indigo-950/40 hover:from-indigo-500 hover:to-violet-600 transition-all active:scale-[0.99] border border-indigo-400/20">
                     <div class="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                         <i data-lucide="crown" class="w-6 h-6 text-white"></i>
                     </div>
-                    <h3 class="font-display text-xl font-bold text-white mb-1">Új játék létrehozása</h3>
-                    <p class="text-indigo-100/80 text-sm leading-relaxed">Játékmesterként szobát nyitsz, QR-kódot kapsz, és irányítod a köröket.</p>
+                    <h3 class="font-display text-xl font-bold text-white mb-1">Új játék indítása (Játékmester)</h3>
+                    <p class="text-indigo-100/80 text-sm leading-relaxed">Szobát nyitsz, QR-kódot kapsz a csatlakozáshoz, és irányítod a köröket.</p>
                 </button>
 
-                <!-- Csatlakozás kóddal -->
+                <!-- Csatlakozás szobához -->
                 <button onclick="showJoinView()" class="group relative overflow-hidden rounded-2xl bg-slate-900/90 hover:bg-slate-800/90 p-6 text-left shadow-xl border border-slate-800 hover:border-slate-700 transition-all active:scale-[0.99]">
                     <div class="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                         <i data-lucide="qr-code" class="w-6 h-6 text-rose-400"></i>
                     </div>
-                    <h3 class="font-display text-xl font-bold text-white mb-1">Csatlakozás kóddal</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed">Lépj be egy meglévő játékba a 6 jegyű szobakóddal vagy QR-kóddal.</p>
+                    <h3 class="font-display text-xl font-bold text-white mb-1">Csatlakozás szobához</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Lépj be egy meglévő játékba a 6 jegyű szobakóddal és a neveddel.</p>
                 </button>
             </div>
 
@@ -171,12 +184,12 @@
             <div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-5 space-y-3">
                 <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
                     <i data-lucide="book-open" class="w-4 h-4 text-indigo-400"></i>
-                    Hogyan működik?
+                    Játékszabály dióhéjban
                 </h4>
-                <ul class="space-y-2 text-sm text-slate-300">
+                <ul class="space-y-2.5 text-sm text-slate-300">
                     <li class="flex items-start gap-2.5">
                         <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
-                        <span><strong>Megoldók:</strong> Közösen dolgoznak az asztali/szóbeli probléma megoldásán.</span>
+                        <span><strong>Megoldók:</strong> Közösen dolgoznak az asztali vagy szóbeli probléma megoldásán.</span>
                     </li>
                     <li class="flex items-start gap-2.5">
                         <span class="w-5 h-5 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
@@ -202,8 +215,8 @@
                 </div>
 
                 <div>
-                    <h2 class="font-display text-2xl font-bold text-white">Csatlakozás a szobához</h2>
-                    <p class="text-slate-400 text-sm mt-1">Add meg a szobakódot és a nevedet, amivel a többiek látni fognak.</p>
+                    <h2 class="font-display text-2xl font-bold text-white">Csatlakozás szobához</h2>
+                    <p class="text-slate-400 text-sm mt-1">Add meg a 6 jegyű szobakódot és a nevedet.</p>
                 </div>
 
                 <form onsubmit="handleJoinSubmit(event)" class="space-y-4">
@@ -241,7 +254,7 @@
                         <div class="flex-1 text-center sm:text-left space-y-3 w-full">
                             <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-semibold">
                                 <i data-lucide="crown" class="w-3.5 h-3.5"></i>
-                                <span>Játékmester vezérlőpult</span>
+                                <span>Játékmester Lobby</span>
                             </div>
                             <div>
                                 <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Szobakód</p>
@@ -253,7 +266,7 @@
                                 </div>
                             </div>
                             <p class="text-xs text-slate-400 leading-relaxed">
-                                A játékosok olvassák be a QR-kódot a telefonjukkal, vagy írják be a kódot a kezdőképernyőn.
+                                Olvassátok be a QR-kódot telefonnal, vagy írjátok be a 6 jegyű kódot a főképernyőn!
                             </p>
                             <button onclick="copyInviteLink()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-semibold transition">
                                 <i data-lucide="link" class="w-4 h-4"></i>
@@ -273,13 +286,13 @@
                         <p id="host-impostor-hint" class="text-xs text-slate-400 mt-1">Ajánlott: 1 imposztor (3–5 fő esetén)</p>
                     </div>
                     <div class="flex items-center gap-3 self-end sm:self-auto">
-                        <button onclick="adjustImpostorCount(-1)" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold text-xl flex items-center justify-center transition">
+                        <button onclick="adjustImpostorCount(-1)" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xl flex items-center justify-center transition">
                             -
                         </button>
                         <div class="w-14 text-center">
                             <span id="host-impostor-count" class="font-display text-2xl font-bold text-rose-400">1</span>
                         </div>
-                        <button onclick="adjustImpostorCount(1)" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-bold text-xl flex items-center justify-center transition">
+                        <button onclick="adjustImpostorCount(1)" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xl flex items-center justify-center transition">
                             +
                         </button>
                     </div>
@@ -298,14 +311,6 @@
                     <div id="host-lobby-players" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <!-- Játékos kártyák ide renderelődnek -->
                     </div>
-                    <!-- Tesztbot hozzáadása (Helyi tesztmódban) -->
-                    <div id="host-demo-bot-bar" class="hidden pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                        <span class="text-xs text-slate-400">Helyi tesztmód aktív (másik böngészőfülről is csatlakozhatsz!)</span>
-                        <button onclick="addDemoBot()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
-                            <i data-lucide="bot" class="w-3.5 h-3.5"></i>
-                            <span>+ Tesztjátékos</span>
-                        </button>
-                    </div>
                 </div>
 
                 <!-- Indítás gomb -->
@@ -319,7 +324,7 @@
 
             <!-- 3B. HOST AKTÍV JÁTÉKMENET (PLAYING / VOTING) -->
             <div id="host-game-panel" class="hidden space-y-5">
-                <!-- Állapot & Időzítő sáv -->
+                <!-- Kör számláló és Vita időzítő -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <!-- Kör számláló -->
                     <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex items-center justify-between">
@@ -340,7 +345,7 @@
                     <!-- Vita időzítő -->
                     <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex items-center justify-between">
                         <div>
-                            <span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Vita időzítő</span>
+                            <span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Vita időzítő (3 perc)</span>
                             <div id="host-timer-display" class="font-mono text-3xl font-bold text-indigo-400 mt-0.5">03:00</div>
                         </div>
                         <div class="flex items-center gap-2">
@@ -369,7 +374,7 @@
                     <!-- Ha vita fázis van -->
                     <div id="host-vote-start-area" class="space-y-3">
                         <p class="text-sm text-slate-400">
-                            Ha lejárt a vita ideje, indíts szavazást. A még játékban lévő játékosok telefonján megjelenik a szavazólap.
+                            Ha lejárt a vita, indíts titkos szavazást. Az élő játékosok telefonján megjelenik a szavazólap.
                         </p>
                         <button onclick="startVoting()" class="w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-base shadow-lg shadow-amber-950/40 transition flex items-center justify-center gap-2">
                             <i data-lucide="vote" class="w-5 h-5"></i>
@@ -381,8 +386,8 @@
                     <div id="host-vote-active-area" class="hidden space-y-4">
                         <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between">
                             <div>
-                                <p class="text-sm font-bold text-amber-300">Szavazás folyamatban...</p>
-                                <p class="text-xs text-amber-200/70 mt-0.5">A játékosok a telefonjukon adják le a voksukat.</p>
+                                <p class="text-sm font-bold text-amber-300">Titkos szavazás folyamatban...</p>
+                                <p class="text-xs text-amber-200/70 mt-0.5">A játékosok a saját készülékükön szavaznak.</p>
                             </div>
                             <div class="text-right">
                                 <span id="host-vote-progress" class="font-mono text-2xl font-extrabold text-white">0 / 0</span>
@@ -408,18 +413,21 @@
                     </div>
                 </div>
 
-                <!-- Játékosok állapota (Szerepek REJTVE a szabály szerint!) -->
+                <!-- Játékosok állapota (Opcionális Játékmester betekintés kapcsolóval) -->
                 <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <h3 class="font-bold text-white flex items-center gap-2">
                             <i data-lucide="users" class="w-5 h-5 text-indigo-400"></i>
                             <span>Játékosok állapota</span>
                         </h3>
-                        <span class="text-xs text-slate-400">A szerepek rejtve vannak a végéig</span>
+                        <button id="btn-toggle-host-roles" onclick="toggleHostRolesPreview()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition">
+                            <i id="icon-host-roles" data-lucide="eye" class="w-3.5 h-3.5 text-indigo-400"></i>
+                            <span id="text-host-roles">Szerepek megtekintése (Játékmester)</span>
+                        </button>
                     </div>
 
                     <div id="host-active-players" class="space-y-2.5">
-                        <!-- Játékosok státusza (Aktív / Kiesett - Szerepe rejtve) -->
+                        <!-- Játékosok státusza -->
                     </div>
                 </div>
 
@@ -427,7 +435,7 @@
                 <div class="pt-2">
                     <button onclick="confirmEndGame()" class="w-full py-4 rounded-2xl bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-700/60 text-rose-400 hover:text-rose-300 font-bold text-base transition flex items-center justify-center gap-2">
                         <i data-lucide="eye" class="w-5 h-5"></i>
-                        <span>Játék vége / Szerepek felfedése</span>
+                        <span>Játék vége / Szerepek leleplezése</span>
                     </button>
                 </div>
             </div>
@@ -443,7 +451,7 @@
                 </div>
 
                 <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
-                    <h3 class="font-bold text-white text-sm uppercase tracking-wider text-slate-400">Végső szereposztás</h3>
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-slate-400">Végső szereposztás</h3>
                     <div id="host-revealed-players" class="space-y-2.5">
                         <!-- Felfedett szerepek -->
                     </div>
@@ -455,7 +463,7 @@
                         <span>Új kör ugyanazzal a csapattal</span>
                     </button>
                     <button onclick="returnToLobby()" class="px-5 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
-                        Vissza a lobbiba
+                        Vissza a lobbyba
                     </button>
                 </div>
             </div>
@@ -489,23 +497,30 @@
             <!-- 4B. JÁTÉKOS AKTÍV JÁTÉK (PLAYING / VOTING) -->
             <div id="player-game-panel" class="hidden space-y-5">
                 
-                <!-- Felső státusz sáv -->
+                <!-- Felső státusz sáv & Szinkronizált időzítő -->
                 <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-900 border border-slate-800">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span class="font-display font-bold text-white text-sm"><span id="player-round-num">1</span>. kör</span>
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span class="font-display font-bold text-white text-sm"><span id="player-round-num">1</span>. kör</span>
+                        </div>
+                        <span class="text-slate-700">|</span>
+                        <div class="flex items-center gap-1.5 font-mono text-sm font-bold text-indigo-300">
+                            <i data-lucide="timer" class="w-4 h-4 text-indigo-400"></i>
+                            <span id="player-timer-display">03:00</span>
+                        </div>
                     </div>
                     <div id="player-status-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
                         Vita folyamatban
                     </div>
                 </div>
 
-                <!-- KIESETT ÁLLAPOT ÉRTESÍTÉS (Ha a játékos kiesett) -->
+                <!-- KIESETT ÁLLAPOT ÉRTESÍTÉS -->
                 <div id="player-eliminated-banner" class="hidden rounded-2xl bg-slate-900/95 border-2 border-slate-700 p-6 text-center space-y-3 shadow-xl">
                     <div class="w-14 h-14 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
                         <i data-lucide="user-x" class="w-7 h-7"></i>
                     </div>
-                    <h3 class="font-display text-xl font-bold text-white">Kiestél a játékból!</h3>
+                    <h3 class="font-display text-xl font-bold text-white">Kiestél a játékból</h3>
                     <p class="text-sm text-slate-300 leading-relaxed">
                         A többiek kiszavaztak. A szabályok értelmében <strong>nem árulhatod el</strong>, hogy Megoldó vagy Imposztor voltál, és nem szólhatsz bele a vitába!
                     </p>
@@ -522,12 +537,10 @@
                     </div>
 
                     <div id="secret-role-card"
-                        onmousedown="revealCard(true)"
-                        onmouseup="revealCard(false)"
-                        onmouseleave="revealCard(false)"
-                        ontouchstart="revealCard(true)"
-                        ontouchend="revealCard(false)"
-                        ontouchcancel="revealCard(false)"
+                        onpointerdown="revealCard(true)"
+                        onpointerup="revealCard(false)"
+                        onpointerleave="revealCard(false)"
+                        onpointercancel="revealCard(false)"
                         class="hold-card relative overflow-hidden rounded-3xl border-2 border-slate-700/80 bg-slate-900 min-h-[250px] flex flex-col items-center justify-center p-6 text-center cursor-pointer shadow-2xl">
                         
                         <!-- Fedlap (Alapállapot: rejtett) -->
@@ -553,7 +566,7 @@
                             <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider">
                                 Csapattag
                             </div>
-                            <h3 class="font-display text-2xl font-extrabold text-white">Megoldó vagy!</h3>
+                            <h3 class="font-display text-2xl font-extrabold text-white">MEGOLDÓ</h3>
                             <p class="text-sm text-emerald-100/90 leading-relaxed">
                                 Dolgozz együtt a többiekkel a probléma megoldásán, és leplezd le a szabotőröket.
                             </p>
@@ -567,7 +580,7 @@
                             <div class="inline-block px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-wider">
                                 Szabotőr
                             </div>
-                            <h3 class="font-display text-2xl font-extrabold text-white">Imposztor vagy!</h3>
+                            <h3 class="font-display text-2xl font-extrabold text-white">IMPOSZTOR</h3>
                             <p class="text-sm text-rose-100/90 leading-relaxed">
                                 Szabotáld a megoldást észrevétlenül. <strong>Nem tudod, kik a többi imposztorok!</strong>
                             </p>
@@ -644,14 +657,11 @@
     <!-- Firebase SDK és Alkalmazás Logika -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // --- Környezeti változók és Adatbázis Réteg (Firestore + Helyi Fallback) ---
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'vak-szabotazs-app';
-
-        // Alapértelmezett Firebase konfiguráció (szabotazs-510c3)
-        const defaultFirebaseConfig = {
+        // --- Firebase Konfiguráció (szabotazs-510c3) ---
+        const firebaseConfig = {
             apiKey: "AIzaSyChggjS98O3CR1Oi8A5wVLfqcdAPEvg9Ok",
             authDomain: "szabotazs-510c3.firebaseapp.com",
             projectId: "szabotazs-510c3",
@@ -661,18 +671,1200 @@
             measurementId: "G-YEFMGMR27N"
         };
 
-        let parsedFirebaseConfig = defaultFirebaseConfig;
-        try {
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                const envConfig = typeof __firebase_config === 'string'
-                    ? JSON.parse(__firebase_config)
-                    : __firebase_config;
-                if (envConfig && envConfig.apiKey && envConfig.projectId) {
-                    parsedFirebaseConfig = envConfig;
+        // Firebase inicializálás
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- Állapotkezelés & Kliens oldali Session ID Fallback ---
+        // Ha az Anonymous Auth le lenne tiltva vagy még fut, a localStorage-ban tárolt egyedi ID biztosítja a zökkenőmentes azonosítást
+        function getOrCreateLocalSessionId() {
+            let sid = localStorage.getItem('vs_session_id');
+            if (!sid) {
+                sid = 'usr_' + Math.random().toString(36).substring(2, 11) + '_' + Date.now().toString(36);
+                localStorage.setItem('vs_session_id', sid);
+            }
+            return sid;
+        }
+
+        let currentUserId = getOrCreateLocalSessionId();
+        let currentRoomCode = null;
+        let isHost = false;
+        let roomData = null;
+        let unsubscribeRoom = null;
+        let qrCodeInstance = null;
+        let showHostRoles = false; // Játékmester betekintés kapcsoló
+
+        // Időzítő állapot
+        let timerSeconds = 180;
+        let timerRunning = false;
+        let timerInterval = null;
+
+        // --- Magyar nyelvű Firebase Hibakezelő Sáv ---
+        function showFirebaseError(code, customMessage = null) {
+            const banner = document.getElementById('firebase-error-banner');
+            const titleEl = document.getElementById('firebase-error-title');
+            const descEl = document.getElementById('firebase-error-desc');
+
+            let title = `Firebase hiba (${code || 'ismeretlen'})`;
+            let desc = customMessage || 'Hiba történt a felhős szinkronizáció során.';
+
+            if (code === 'auth/unauthorized-domain') {
+                title = 'Nem engedélyezett domain (auth/unauthorized-domain)';
+                desc = `A jelenlegi domain (${window.location.hostname}) nincs hozzáadva a Firebase Console -> Authentication -> Settings -> Authorized domains listához. A rendszer helyi munkamenet-azonosítóval folytatja.`;
+            } else if (code === 'auth/operation-not-allowed') {
+                title = 'Névtelen belépés kikapcsolva (auth/operation-not-allowed)';
+                desc = 'Kapcsold be az Anonymous belépést a Firebase Console -> Authentication -> Sign-in method menüben, vagy állítsd a Firestore szabályokat nyilvánosra (test mode).';
+            } else if (code === 'permission-denied' || (code && code.includes('permission-denied'))) {
+                title = 'Firestore jogosultsági hiba (permission-denied)';
+                desc = 'A Firestore adatbázis elutasította a kérést! Nyisd meg a Firebase Console -> Firestore Database -> Rules fület, és engedélyezd az írást/olvasást (allow read, write: if true;).';
+            } else if (code === 'unavailable' || code === 'failed-precondition') {
+                title = 'Firestore adatbázis nem elérhető';
+                desc = 'Ellenőrizd, hogy létrehoztad-e a Firestore Database-t a Firebase Console-ban, és van-e aktív internetkapcsolatod.';
+            }
+
+            titleEl.textContent = title;
+            descEl.textContent = desc;
+            banner.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function setConnectionStatus(status, text) {
+            const dot = document.getElementById('connection-dot');
+            const label = document.getElementById('connection-status-text');
+            label.textContent = text;
+            dot.className = 'w-2 h-2 rounded-full ';
+            if (status === 'online') {
+                dot.className += 'bg-emerald-500';
+            } else if (status === 'fallback') {
+                dot.className += 'bg-amber-400';
+            } else {
+                dot.className += 'bg-rose-500';
+            }
+        }
+
+        // --- Segédfüggvények (UI, Toast, Confirm) ---
+        window.showToast = function(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-800 border-slate-700 text-slate-100',
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-sm font-medium flex items-center gap-2.5 animate-fade-in backdrop-blur-md ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span class="flex-1">${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                toast.style.transition = 'all 0.2s ease';
+                setTimeout(() => toast.remove(), 200);
+            }, 3400);
+        };
+
+        function showConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function getRecommendedImpostors(playerCount) {
+            if (playerCount <= 5) return 1;
+            if (playerCount <= 8) return 2;
+            return 3;
+        }
+
+        // Firestore dokumentum referencia (szobák a 'rooms' gyűjteményben)
+        function getRoomRef(code) {
+            return doc(db, 'rooms', code);
+        }
+
+        // --- Nézetváltó ---
+        window.switchView = function(viewName) {
+            ['home', 'join', 'host', 'player'].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+
+            const headerBadge = document.getElementById('header-room-badge');
+            if ((viewName === 'host' || viewName === 'player') && currentRoomCode) {
+                headerBadge.classList.remove('hidden');
+                headerBadge.classList.add('flex');
+                document.getElementById('header-room-code').textContent = currentRoomCode;
+            } else {
+                headerBadge.classList.add('hidden');
+                headerBadge.classList.remove('flex');
+            }
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.showJoinView = function(prefillCode = '') {
+            switchView('join');
+            const codeInput = document.getElementById('input-room-code');
+            const nameInput = document.getElementById('input-player-name');
+            if (prefillCode) {
+                codeInput.value = prefillCode.toUpperCase();
+                setTimeout(() => nameInput.focus(), 100);
+            } else {
+                setTimeout(() => codeInput.focus(), 100);
+            }
+        };
+
+        window.handleLogoClick = function() {
+            if (currentRoomCode) {
+                leaveRoomPrompt();
+            } else {
+                switchView('home');
+            }
+        };
+
+        window.leaveRoomPrompt = function() {
+            showConfirm(
+                'Kilépés a szobából',
+                'Biztosan ki szeretnél lépni az aktuális szobából?',
+                () => {
+                    if (unsubscribeRoom) {
+                        unsubscribeRoom();
+                        unsubscribeRoom = null;
+                    }
+                    stopTimer();
+                    currentRoomCode = null;
+                    isHost = false;
+                    roomData = null;
+                    localStorage.removeItem('vs_active_room');
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('room');
+                    window.history.replaceState({}, '', url);
+                    switchView('home');
+                }
+            );
+        };
+
+        // --- Nem blokkoló Firebase Hitelesítés (Max 3 mp timeout) ---
+        function initNonBlockingAuth() {
+            let settled = false;
+
+            // 3 másodperces biztonsági időkorlát: ha az Auth nem válaszol, azonnal továbblépünk session ID-val
+            const timeoutId = setTimeout(() => {
+                if (!settled) {
+                    settled = true;
+                    setConnectionStatus('fallback', 'Kész (helyi azonosító)');
+                }
+            }, 3000);
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    currentUserId = user.uid;
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timeoutId);
+                        setConnectionStatus('online', 'Felhő szinkron aktív');
+                    }
+                }
+            });
+
+            signInAnonymously(auth)
+                .then((cred) => {
+                    if (cred && cred.user) {
+                        currentUserId = cred.user.uid;
+                    }
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timeoutId);
+                        setConnectionStatus('online', 'Felhő szinkron aktív');
+                    }
+                })
+                .catch((err) => {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timeoutId);
+                        setConnectionStatus('fallback', 'Munkamenet mód');
+                    }
+                    console.warn('Firebase Auth figyelmeztetés:', err.code, err.message);
+                    showFirebaseError(err.code, err.message);
+                });
+        }
+
+        // --- JÁTÉKMESTER: Szoba Létrehozása ---
+        window.createRoom = async function() {
+            const btn = document.getElementById('btn-create-room');
+            btn.disabled = true;
+
+            try {
+                const code = generateRoomCode();
+                const initialData = {
+                    code: code,
+                    hostId: currentUserId,
+                    status: 'lobby', // 'lobby' | 'playing' | 'voting' | 'ended'
+                    round: 1,
+                    impostorCount: 1,
+                    manualImpostorOverride: false,
+                    players: {},
+                    votes: {},
+                    lastVoteSummary: null,
+                    timer: {
+                        remaining: 180,
+                        running: false,
+                        updatedAt: Date.now()
+                    },
+                    createdAt: Date.now()
+                };
+
+                await setDoc(getRoomRef(code), initialData);
+
+                currentRoomCode = code;
+                isHost = true;
+                showHostRoles = false;
+                localStorage.setItem('vs_active_room', JSON.stringify({ code, isHost: true }));
+
+                subscribeToRoom(code);
+                switchView('host');
+                renderQRCode(code);
+                showToast(`Szoba létrehozva: ${code}`, 'success');
+            } catch (err) {
+                console.error('Szoba létrehozási hiba:', err);
+                showFirebaseError(err.code, err.message);
+                showToast('Nem sikerült létrehozni a szobát. Ellenőrizd a Firestore szabályokat!', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        function renderQRCode(code) {
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
+
+            try {
+                qrCodeInstance = new QRCode(qrContainer, {
+                    text: inviteUrl,
+                    width: 156,
+                    height: 156,
+                    colorDark: "#0f172a",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } catch (e) {
+                qrContainer.innerHTML = `<div class="p-4 text-xs text-slate-800 font-mono">${code}</div>`;
+            }
+        }
+
+        window.copyRoomCode = function() {
+            if (!currentRoomCode) return;
+            copyToClipboard(currentRoomCode, 'Szobakód vágólapra másolva!');
+        };
+
+        window.copyInviteLink = function() {
+            if (!currentRoomCode) return;
+            const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${currentRoomCode}`;
+            copyToClipboard(inviteUrl, 'Meghívó link másolva!');
+        };
+
+        function copyToClipboard(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (e) {
+                showToast('Nem sikerült a másolás.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // --- JÁTÉKOS: Csatlakozás ---
+        window.handleJoinSubmit = async function(e) {
+            e.preventDefault();
+
+            const codeInput = document.getElementById('input-room-code').value.trim().toUpperCase();
+            const nameInput = document.getElementById('input-player-name').value.trim();
+
+            if (codeInput.length !== 6) {
+                showToast('A szobakódnak pontosan 6 karakterből kell állnia!', 'warning');
+                return;
+            }
+            if (!nameInput) {
+                showToast('Add meg a nevedet!', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btn-join-submit');
+            btn.disabled = true;
+
+            try {
+                const roomRef = getRoomRef(codeInput);
+                const snap = await getDoc(roomRef);
+
+                if (!snap.exists()) {
+                    showToast('Nem található ilyen kódú szoba!', 'error');
+                    btn.disabled = false;
+                    return;
+                }
+
+                const data = snap.data();
+
+                // Ha már elindult a játék, csak akkor léphet be, ha már szerepelt benne (visszacsatlakozás)
+                if (data.status !== 'lobby' && (!data.players || !data.players[currentUserId])) {
+                    showToast('Ez a játék már elindult! Várd meg a következő kört.', 'warning');
+                    btn.disabled = false;
+                    return;
+                }
+
+                const existingPlayer = data.players ? data.players[currentUserId] : null;
+                const updatedPlayers = { ...(data.players || {}) };
+
+                updatedPlayers[currentUserId] = {
+                    id: currentUserId,
+                    name: nameInput,
+                    role: existingPlayer ? existingPlayer.role : null,
+                    alive: existingPlayer ? existingPlayer.alive : true,
+                    joinedAt: existingPlayer ? existingPlayer.joinedAt : Date.now()
+                };
+
+                const updates = { players: updatedPlayers };
+                if (!data.manualImpostorOverride) {
+                    const count = Object.keys(updatedPlayers).length;
+                    updates.impostorCount = getRecommendedImpostors(count);
+                }
+
+                await updateDoc(roomRef, updates);
+
+                currentRoomCode = codeInput;
+                isHost = false;
+                localStorage.setItem('vs_active_room', JSON.stringify({ code: codeInput, isHost: false }));
+                localStorage.setItem('vs_player_name', nameInput);
+
+                subscribeToRoom(codeInput);
+                switchView('player');
+                showToast(`Csatlakoztál a(z) ${codeInput} szobához!`, 'success');
+            } catch (err) {
+                console.error('Csatlakozási hiba:', err);
+                showFirebaseError(err.code, err.message);
+                showToast('Hiba történt a csatlakozás során.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        // --- Valós idejű szoba figyelése (onSnapshot) ---
+        function subscribeToRoom(code) {
+            if (unsubscribeRoom) unsubscribeRoom();
+
+            unsubscribeRoom = onSnapshot(getRoomRef(code), (snap) => {
+                if (!snap.exists()) {
+                    showToast('A szoba megszűnt.', 'warning');
+                    if (unsubscribeRoom) unsubscribeRoom();
+                    currentRoomCode = null;
+                    switchView('home');
+                    return;
+                }
+
+                roomData = snap.data();
+                setConnectionStatus('online', 'Élő kapcsolat');
+
+                if (isHost) {
+                    renderHostUI();
+                } else {
+                    renderPlayerUI();
+                }
+            }, (err) => {
+                console.error('Firestore figyelési hiba:', err);
+                showFirebaseError(err.code, err.message);
+                setConnectionStatus('error', 'Szinkron hiba');
+            });
+        }
+
+        // --- JÁTÉKMESTER LOGIKA ÉS RENDERELÉS ---
+        window.adjustImpostorCount = async function(delta) {
+            if (!roomData || !isHost) return;
+            const playerCount = Object.keys(roomData.players || {}).length;
+            const maxAllowed = Math.max(1, Math.floor((playerCount - 1) / 2) || 1);
+            let next = (roomData.impostorCount || 1) + delta;
+            if (next < 1) next = 1;
+            if (playerCount >= 3 && next > maxAllowed) {
+                showToast(`Ennyi játékoshoz maximum ${maxAllowed} imposztor ajánlott.`, 'warning');
+                next = maxAllowed;
+            }
+            try {
+                await updateDoc(getRoomRef(currentRoomCode), {
+                    impostorCount: next,
+                    manualImpostorOverride: true
+                });
+            } catch (err) {
+                showFirebaseError(err.code, err.message);
+            }
+        };
+
+        window.kickPlayer = async function(playerId) {
+            if (!roomData || !isHost) return;
+            const updatedPlayers = { ...(roomData.players || {}) };
+            delete updatedPlayers[playerId];
+
+            const updates = { players: updatedPlayers };
+            if (!roomData.manualImpostorOverride) {
+                updates.impostorCount = getRecommendedImpostors(Object.keys(updatedPlayers).length);
+            }
+            try {
+                await updateDoc(getRoomRef(currentRoomCode), updates);
+                showToast('Játékos eltávolítva.', 'info');
+            } catch (err) {
+                showFirebaseError(err.code, err.message);
+            }
+        };
+
+        // Szerepek véletlenszerű kisorsolása (Fisher-Yates)
+        function assignRandomRoles(playersMap, impostorCount) {
+            const ids = Object.keys(playersMap);
+            for (let i = ids.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [ids[i], ids[j]] = [ids[j], ids[i]];
+            }
+            const actualImpostors = Math.min(impostorCount, Math.max(1, ids.length - 1));
+            const impostorSet = new Set(ids.slice(0, actualImpostors));
+
+            const newPlayers = {};
+            Object.keys(playersMap).forEach(pid => {
+                newPlayers[pid] = {
+                    ...playersMap[pid],
+                    role: impostorSet.has(pid) ? 'impostor' : 'solver',
+                    alive: true
+                };
+            });
+            return newPlayers;
+        }
+
+        window.startGame = async function() {
+            if (!roomData || !isHost) return;
+            const playersMap = roomData.players || {};
+            const count = Object.keys(playersMap).length;
+            if (count < 3) {
+                showToast('Legalább 3 játékos szükséges az indításhoz!', 'warning');
+                return;
+            }
+
+            const assignedPlayers = assignRandomRoles(playersMap, roomData.impostorCount || 1);
+            resetTimerState(false);
+
+            try {
+                await updateDoc(getRoomRef(currentRoomCode), {
+                    status: 'playing',
+                    round: 1,
+                    players: assignedPlayers,
+                    votes: {},
+                    lastVoteSummary: null,
+                    timer: {
+                        remaining: 180,
+                        running: false,
+                        updatedAt: Date.now()
+                    }
+                });
+                showToast('A játék elindult! A szerepek kiosztva.', 'success');
+            } catch (err) {
+                showFirebaseError(err.code, err.message);
+            }
+        };
+
+        window.changeRound = async function(delta) {
+            if (!roomData || !isHost) return;
+            const nextRound = Math.max(1, (roomData.round || 1) + delta);
+            try {
+                await updateDoc(getRoomRef(currentRoomCode), { round: nextRound });
+            } catch (err) {
+                showFirebaseError(err.code, err.message);
+            }
+        };
+
+        // Szavazás indítása
+        window.startVoting = async function() {
+            if (!roomData || !isHost) return;
+            stopTimer();
+            try {
+                await updateDoc(getRoomRef(currentRoomCode), {
+                    status: 'voting',
+                    votes: {},
+                    'timer.running': false,
+                    'timer.remaining': timerSeconds
+                });
+                showToast('Titkos szavazás elindítva!', 'info');
+            } catch (err) {
+                showFirebaseError(err.code, err.message);
+            }
+        };
+
+        window.cancelVoting = async function() {
+            if (!roomData || !isHost) return;
+            try {
+                await updateDoc(getRoomRef(currentRoomCode), {
+                    status: 'playing',
+                    votes: {}
+                });
+            } catch (err) {
+                showFirebaseError(err.code, err.message);
+            }
+        };
+
+        // Szavazás lezárása és kiértékelése (szerep felfedése NÉLKÜL!)
+        window.closeVoting = async function() {
+            if (!roomData || !isHost) return;
+            const votes = roomData.votes || {};
+            const players = roomData.players || {};
+
+            const tally = {};
+            Object.values(votes).forEach(targetId => {
+                tally[targetId] = (tally[targetId] || 0) + 1;
+            });
+
+            let maxVotes = 0;
+            let topCandidates = [];
+            Object.entries(tally).forEach(([targetId, count]) => {
+                if (count > maxVotes) {
+                    maxVotes = count;
+                    topCandidates = [targetId];
+                } else if (count === maxVotes) {
+                    topCandidates.push(targetId);
+                }
+            });
+
+            const updatedPlayers = { ...players };
+            let summaryText = '';
+
+            if (topCandidates.length === 0 || maxVotes === 0) {
+                summaryText = `${roomData.round}. kör: Nem érkezett szavazat, senki sem esett ki.`;
+            } else if (topCandidates.length > 1) {
+                const names = topCandidates.map(id => id === 'skip' ? 'Tartózkodás' : (players[id]?.name || 'Ismeretlen')).join(', ');
+                summaryText = `${roomData.round}. kör: Szavazategyenlőség (${names} – ${maxVotes} szavazat), így senki sem esett ki.`;
+            } else {
+                const chosenId = topCandidates[0];
+                if (chosenId === 'skip') {
+                    summaryText = `${roomData.round}. kör: A többség a tartózkodásra szavazott (${maxVotes} szavazat), senki sem esett ki.`;
+                } else if (updatedPlayers[chosenId]) {
+                    updatedPlayers[chosenId] = {
+                        ...updatedPlayers[chosenId],
+                        alive: false
+                    };
+                    summaryText = `${roomData.round}. kör: ${updatedPlayers[chosenId].name} kiszavazásra került (${maxVotes} szavazat). Szerepe rejtve marad!`;
                 }
             }
-        } catch (e) {
-            parsedFirebaseConfig = defaultFirebaseConfig;
+
+            try {
+                await updateDoc(getRoomRef(currentRoomCode), {
+                    status: 'playing',
+                    players: updatedPlayers,
+                    votes: {},
+                    lastVoteSummary: summaryText
+                });
+                showToast('Szavazás lezárva!', 'success');
+            } catch (err) {
+                showFirebaseError(err.code, err.message);
+            }
+        };
+
+        window.toggleHostRolesPreview = function() {
+            showHostRoles = !showHostRoles;
+            renderHostUI();
+        };
+
+        window.confirmEndGame = function() {
+            showConfirm(
+                'Játék lezárása és leleplezés',
+                'Biztosan befejezed a játékot? Ekkor minden játékos telefonján felfedésre kerül, ki volt Megoldó és ki Imposztor!',
+                async () => {
+                    stopTimer();
+                    try {
+                        await updateDoc(getRoomRef(currentRoomCode), {
+                            status: 'ended',
+                            'timer.running': false
+                        });
+                    } catch (err) {
+                        showFirebaseError(err.code, err.message);
+                    }
+                }
+            );
+        };
+
+        window.restartSameGroup = async function() {
+            if (!roomData || !isHost) return;
+            const assignedPlayers = assignRandomRoles(roomData.players || {}, roomData.impostorCount || 1);
+            resetTimerState(false);
+            showHostRoles = false;
+
+            try {
+                await updateDoc(getRoomRef(currentRoomCode), {
+                    status: 'playing',
+                    round: 1,
+                    players: assignedPlayers,
+                    votes: {},
+                    lastVoteSummary: null,
+                    timer: {
+                        remaining: 180,
+                        running: false,
+                        updatedAt: Date.now()
+                    }
+                });
+                showToast('Új kör indult új szerepekkel!', 'success');
+            } catch (err) {
+                showFirebaseError(err.code, err.message);
+            }
+        };
+
+        window.returnToLobby = async function() {
+            if (!roomData || !isHost) return;
+            const players = roomData.players || {};
+            const resetPlayers = {};
+            Object.keys(players).forEach(pid => {
+                resetPlayers[pid] = {
+                    ...players[pid],
+                    role: null,
+                    alive: true
+                };
+            });
+            stopTimer();
+            showHostRoles = false;
+
+            try {
+                await updateDoc(getRoomRef(currentRoomCode), {
+                    status: 'lobby',
+                    round: 1,
+                    players: resetPlayers,
+                    votes: {},
+                    lastVoteSummary: null,
+                    timer: {
+                        remaining: 180,
+                        running: false,
+                        updatedAt: Date.now()
+                    }
+                });
+            } catch (err) {
+                showFirebaseError(err.code, err.message);
+            }
+        };
+
+        // --- Vita időzítő kezelés ---
+        function formatTime(sec) {
+            const m = Math.floor(Math.max(0, sec) / 60);
+            const s = Math.max(0, sec) % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         }
-        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
-// ... existing code ... -->
+
+        function updateTimerDisplays() {
+            const formatted = formatTime(timerSeconds);
+            const hostEl = document.getElementById('host-timer-display');
+            const playerEl = document.getElementById('player-timer-display');
+            if (hostEl) {
+                hostEl.textContent = formatted;
+                hostEl.className = `font-mono text-3xl font-bold mt-0.5 ${timerSeconds <= 30 ? 'text-rose-400 animate-pulse' : 'text-indigo-400'}`;
+            }
+            if (playerEl) {
+                playerEl.textContent = formatted;
+            }
+        }
+
+        window.toggleTimer = async function() {
+            if (timerRunning) {
+                stopTimer();
+                if (isHost && currentRoomCode) {
+                    updateDoc(getRoomRef(currentRoomCode), {
+                        'timer.remaining': timerSeconds,
+                        'timer.running': false,
+                        'timer.updatedAt': Date.now()
+                    }).catch(() => {});
+                }
+            } else {
+                if (timerSeconds <= 0) timerSeconds = 180;
+                timerRunning = true;
+                updateTimerToggleButton();
+                if (isHost && currentRoomCode) {
+                    updateDoc(getRoomRef(currentRoomCode), {
+                        'timer.remaining': timerSeconds,
+                        'timer.running': true,
+                        'timer.updatedAt': Date.now()
+                    }).catch(() => {});
+                }
+                timerInterval = setInterval(() => {
+                    timerSeconds--;
+                    updateTimerDisplays();
+                    if (timerSeconds <= 0) {
+                        stopTimer();
+                        showToast('Lejárt a vita időzítő!', 'warning');
+                    }
+                }, 1000);
+            }
+        };
+
+        function stopTimer() {
+            timerRunning = false;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            updateTimerToggleButton();
+        }
+
+        window.resetTimer = async function() {
+            resetTimerState(true);
+            if (isHost && currentRoomCode) {
+                updateDoc(getRoomRef(currentRoomCode), {
+                    'timer.remaining': 180,
+                    'timer.running': false,
+                    'timer.updatedAt': Date.now()
+                }).catch(() => {});
+            }
+        };
+
+        function resetTimerState(showMsg = false) {
+            stopTimer();
+            timerSeconds = 180;
+            updateTimerDisplays();
+            if (showMsg) showToast('Időzítő visszaállítva (03:00).', 'info');
+        }
+
+        function updateTimerToggleButton() {
+            const icon = document.getElementById('icon-timer-toggle');
+            if (icon) {
+                icon.setAttribute('data-lucide', timerRunning ? 'pause' : 'play');
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
+        // --- HOST UI Renderelés ---
+        function renderHostUI() {
+            if (!roomData) return;
+
+            const lobbyPanel = document.getElementById('host-lobby-panel');
+            const gamePanel = document.getElementById('host-game-panel');
+            const endedPanel = document.getElementById('host-ended-panel');
+
+            lobbyPanel.classList.add('hidden');
+            gamePanel.classList.add('hidden');
+            endedPanel.classList.add('hidden');
+
+            const playersList = Object.values(roomData.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+
+            if (roomData.status === 'lobby') {
+                lobbyPanel.classList.remove('hidden');
+                document.getElementById('host-display-code').textContent = roomData.code;
+
+                const impCount = roomData.impostorCount || 1;
+                document.getElementById('host-impostor-count').textContent = impCount;
+                const rec = getRecommendedImpostors(playersList.length);
+                document.getElementById('host-impostor-hint').textContent =
+                    `Ajánlott: ${rec} imposztor (${playersList.length} csatlakozott játékos alapján)`;
+
+                document.getElementById('host-player-count-badge').textContent = `${playersList.length} fő`;
+
+                const listEl = document.getElementById('host-lobby-players');
+                if (playersList.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="col-span-full py-8 text-center text-slate-500 text-sm border border-dashed border-slate-800 rounded-xl">
+                            Még senki nem csatlakozott. Mutasd meg a QR-kódot a többieknek!
+                        </div>`;
+                } else {
+                    listEl.innerHTML = playersList.map(p => `
+                        <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-slate-950 border border-slate-800">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center font-bold text-sm shrink-0">
+                                    ${escapeHtml(p.name.charAt(0).toUpperCase())}
+                                </div>
+                                <span class="font-medium text-white truncate">${escapeHtml(p.name)}</span>
+                            </div>
+                            <button onclick="kickPlayer('${p.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition" title="Eltávolítás">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    `).join('');
+                }
+
+                const startBtn = document.getElementById('btn-start-game');
+                const startBtnText = document.getElementById('btn-start-game-text');
+                if (playersList.length >= 3) {
+                    startBtn.disabled = false;
+                    startBtnText.textContent = `Játék indítása (${playersList.length} fő, ${impCount} imposztor)`;
+                } else {
+                    startBtn.disabled = true;
+                    startBtnText.textContent = `Legalább 3 játékos szükséges (${playersList.length}/3)`;
+                }
+            } else if (roomData.status === 'playing' || roomData.status === 'voting') {
+                gamePanel.classList.remove('hidden');
+                document.getElementById('host-round-num').textContent = roomData.round || 1;
+
+                const isVoting = roomData.status === 'voting';
+                const phaseBadge = document.getElementById('host-phase-badge');
+                const voteStartArea = document.getElementById('host-vote-start-area');
+                const voteActiveArea = document.getElementById('host-vote-active-area');
+
+                if (isVoting) {
+                    phaseBadge.textContent = 'Titkos szavazás';
+                    phaseBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                    voteStartArea.classList.add('hidden');
+                    voteActiveArea.classList.remove('hidden');
+
+                    const alivePlayers = playersList.filter(p => p.alive);
+                    const votesCast = Object.keys(roomData.votes || {}).length;
+                    document.getElementById('host-vote-progress').textContent = `${votesCast} / ${alivePlayers.length}`;
+                } else {
+                    phaseBadge.textContent = 'Problémamegoldás / Vita';
+                    phaseBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                    voteStartArea.classList.remove('hidden');
+                    voteActiveArea.classList.add('hidden');
+                }
+
+                // Utolsó szavazás eredménye
+                const lastResBox = document.getElementById('host-last-vote-result');
+                if (roomData.lastVoteSummary) {
+                    lastResBox.classList.remove('hidden');
+                    document.getElementById('host-last-vote-text').textContent = roomData.lastVoteSummary;
+                } else {
+                    lastResBox.classList.add('hidden');
+                }
+
+                // Játékmester betekintés gomb szövege
+                const roleBtnText = document.getElementById('text-host-roles');
+                const roleBtnIcon = document.getElementById('icon-host-roles');
+                if (roleBtnText && roleBtnIcon) {
+                    roleBtnText.textContent = showHostRoles ? 'Szerepek elrejtése' : 'Szerepek megtekintése (Játékmester)';
+                    roleBtnIcon.setAttribute('data-lucide', showHostRoles ? 'eye-off' : 'eye');
+                }
+
+                // Játékosok állapota lista
+                const activeListEl = document.getElementById('host-active-players');
+                activeListEl.innerHTML = playersList.map(p => {
+                    const hasVoted = isVoting && p.alive && roomData.votes && roomData.votes[p.id];
+                    let roleBadge = '<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 text-xs">Szerep rejtve</span>';
+                    if (showHostRoles) {
+                        roleBadge = p.role === 'impostor'
+                            ? '<span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-bold">IMPOSZTOR</span>'
+                            : '<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold">MEGOLDÓ</span>';
+                    }
+
+                    return `
+                        <div class="flex items-center justify-between px-4 py-3 rounded-xl border ${p.alive ? 'bg-slate-950 border-slate-800' : 'bg-slate-950/40 border-slate-800/50 opacity-65'}">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0 ${p.alive ? 'bg-emerald-500' : 'bg-slate-600'}"></span>
+                                <span class="font-medium truncate ${p.alive ? 'text-white' : 'text-slate-400 line-through'}">${escapeHtml(p.name)}</span>
+                                ${!p.alive ? '<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs font-semibold shrink-0">Kiesett</span>' : ''}
+                                ${hasVoted ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-xs font-semibold shrink-0">✓ Szavazott</span>' : ''}
+                            </div>
+                            <div class="shrink-0 ml-2">
+                                ${roleBadge}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            } else if (roomData.status === 'ended') {
+                endedPanel.classList.remove('hidden');
+                const revealedEl = document.getElementById('host-revealed-players');
+                revealedEl.innerHTML = playersList.map(p => {
+                    const isImp = p.role === 'impostor';
+                    return `
+                        <div class="flex items-center justify-between px-4 py-3.5 rounded-xl border ${isImp ? 'bg-rose-950/30 border-rose-500/40' : 'bg-emerald-950/20 border-emerald-500/30'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="font-bold text-white truncate">${escapeHtml(p.name)}</span>
+                                ${!p.alive ? '<span class="text-xs text-slate-400 shrink-0">(Kiesett)</span>' : ''}
+                            </div>
+                            <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider shrink-0 ${isImp ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">
+                                ${isImp ? 'Imposztor' : 'Megoldó'}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // --- PLAYER UI Renderelés ---
+        let playerTimerSyncInterval = null;
+
+        function syncPlayerTimerFromRoom() {
+            if (!roomData || !roomData.timer) return;
+            if (playerTimerSyncInterval) clearInterval(playerTimerSyncInterval);
+
+            const update = () => {
+                if (!roomData || !roomData.timer) return;
+                let rem = roomData.timer.remaining ?? 180;
+                if (roomData.timer.running && roomData.timer.updatedAt) {
+                    const elapsed = Math.floor((Date.now() - roomData.timer.updatedAt) / 1000);
+                    rem = Math.max(0, rem - elapsed);
+                }
+                const el = document.getElementById('player-timer-display');
+                if (el) {
+                    el.textContent = formatTime(rem);
+                    el.className = rem <= 30 && roomData.timer.running ? 'text-rose-400 animate-pulse' : 'text-indigo-300';
+                }
+            };
+
+            update();
+            if (roomData.timer.running) {
+                playerTimerSyncInterval = setInterval(update, 1000);
+            }
+        }
+
+        function renderPlayerUI() {
+            if (!roomData) return;
+
+            const playersMap = roomData.players || {};
+            const me = playersMap[currentUserId];
+
+            if (!me) {
+                showToast('Eltávolítottak a szobából.', 'warning');
+                if (unsubscribeRoom) unsubscribeRoom();
+                currentRoomCode = null;
+                switchView('home');
+                return;
+            }
+
+            const lobbyPanel = document.getElementById('player-lobby-panel');
+            const gamePanel = document.getElementById('player-game-panel');
+            const endedPanel = document.getElementById('player-ended-panel');
+
+            lobbyPanel.classList.add('hidden');
+            gamePanel.classList.add('hidden');
+            endedPanel.classList.add('hidden');
+
+            const playersList = Object.values(playersMap).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+
+            if (roomData.status === 'lobby') {
+                lobbyPanel.classList.remove('hidden');
+                document.getElementById('player-my-name-display').textContent = me.name;
+                document.getElementById('player-lobby-count').textContent = `${playersList.length} fő`;
+
+                document.getElementById('player-lobby-list').innerHTML = playersList.map(p => `
+                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-950 border ${p.id === currentUserId ? 'border-indigo-500/40' : 'border-slate-800'}">
+                        <span class="font-medium text-sm ${p.id === currentUserId ? 'text-indigo-300 font-bold' : 'text-slate-200'}">
+                            ${escapeHtml(p.name)} ${p.id === currentUserId ? '(Te)' : ''}
+                        </span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    </div>
+                `).join('');
+
+            } else if (roomData.status === 'playing' || roomData.status === 'voting') {
+                gamePanel.classList.remove('hidden');
+                document.getElementById('player-round-num').textContent = roomData.round || 1;
+                syncPlayerTimerFromRoom();
+
+                const isVoting = roomData.status === 'voting';
+                const statusPill = document.getElementById('player-status-pill');
+                if (isVoting) {
+                    statusPill.textContent = 'Szavazás zajlik';
+                    statusPill.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                } else {
+                    statusPill.textContent = 'Vita folyamatban';
+                    statusPill.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25';
+                }
+
+                // Kiesett banner
+                const elimBanner = document.getElementById('player-eliminated-banner');
+                if (!me.alive) {
+                    elimBanner.classList.remove('hidden');
+                } else {
+                    elimBanner.classList.add('hidden');
+                }
+
+                // Szavazó doboz (csak ha szavazás van ÉS még életben van)
+                const votingBox = document.getElementById('player-voting-box');
+                if (isVoting && me.alive) {
+                    votingBox.classList.remove('hidden');
+                    const myVote = roomData.votes ? roomData.votes[currentUserId] : null;
+                    const confirmMsg = document.getElementById('player-vote-confirmed-msg');
+                    if (myVote) {
+                        confirmMsg.classList.remove('hidden');
+                    } else {
+                        confirmMsg.classList.add('hidden');
+                    }
+
+                    const aliveOthers = playersList.filter(p => p.alive);
+                    const optionsHtml = aliveOthers.map(p => {
+                        const selected = myVote === p.id;
+                        return `
+                            <button onclick="castVote('${p.id}')" class="w-full px-4 py-3.5 rounded-xl border text-left font-semibold text-sm transition flex items-center justify-between ${
+                                selected
+                                    ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                                    : 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-200'
+                            }">
+                                <span>${escapeHtml(p.name)} ${p.id === currentUserId ? '(Te)' : ''}</span>
+                                ${selected ? '<span class="text-xs font-bold text-amber-300">✓ Kiválasztva</span>' : ''}
+                            </button>
+                        `;
+                    }).join('');
+
+                    const skipSelected = myVote === 'skip';
+                    const skipHtml = `
+                        <button onclick="castVote('skip')" class="w-full px-4 py-3 rounded-xl border text-left font-medium text-sm transition flex items-center justify-between ${
+                            skipSelected
+                                ? 'bg-slate-700/60 border-slate-400 text-white'
+                                : 'bg-slate-950/60 hover:bg-slate-800/60 border-slate-800/80 text-slate-400'
+                        }">
+                            <span>Tartózkodás / Senki kiszavazása</span>
+                            ${skipSelected ? '<span class="text-xs font-bold text-slate-200">✓ Kiválasztva</span>' : ''}
+                        </button>
+                    `;
+
+                    document.getElementById('player-vote-options').innerHTML = optionsHtml + skipHtml;
+                } else {
+                    votingBox.classList.add('hidden');
+                }
+
+                // Utolsó szavazás eredménye
+                const lastResBox = document.getElementById('player-last-vote-result');
+                if (roomData.lastVoteSummary) {
+                    lastResBox.classList.remove('hidden');
+                    document.getElementById('player-last-vote-text').textContent = roomData.lastVoteSummary;
+                } else {
+                    lastResBox.classList.add('hidden');
+                }
+
+                // Résztvevők állapota (szerepek szigorúan rejtve!)
+                document.getElementById('player-active-roster').innerHTML = playersList.map(p => `
+                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800/80 ${!p.alive ? 'opacity-60' : ''}">
+                        <span class="text-sm font-medium ${p.alive ? 'text-slate-200' : 'text-slate-500 line-through'}">
+                            ${escapeHtml(p.name)} ${p.id === currentUserId ? '(Te)' : ''}
+                        </span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-md ${p.alive ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-800 text-slate-400'}">
+                            ${p.alive ? 'Játékban' : 'Kiesett'}
+                        </span>
+                    </div>
+                `).join('');
+
+            } else if (roomData.status === 'ended') {
+                endedPanel.classList.remove('hidden');
+                if (playerTimerSyncInterval) clearInterval(playerTimerSyncInterval);
+
+                document.getElementById('player-revealed-list').innerHTML = playersList.map(p => {
+                    const isImp = p.role === 'impostor';
+                    return `
+                        <div class="flex items-center justify-between px-4 py-3.5 rounded-xl border ${isImp ? 'bg-rose-950/30 border-rose-500/40' : 'bg-emerald-950/20 border-emerald-500/30'}">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-bold text-white truncate">${escapeHtml(p.name)} ${p.id === currentUserId ? '(Te)' : ''}</span>
+                                ${!p.alive ? '<span class="text-xs text-slate-400 shrink-0">(Kiesett)</span>' : ''}
+                            </div>
+                            <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider shrink-0 ${isImp ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">
+                                ${isImp ? 'Imposztor' : 'Megoldó'}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // --- Titkos kártya nyomva tartás (Pointer eseményekkel) ---
+        window.revealCard = function(show) {
+            if (!roomData || !roomData.players) return;
+            const me = roomData.players[currentUserId];
+            if (!me || !me.role) return;
+
+            const card = document.getElementById('secret-role-card');
+            const cover = document.getElementById('card-cover');
+            const solverContent = document.getElementById('card-content-solver');
+            const impostorContent = document.getElementById('card-content-impostor');
+
+            if (show) {
+                card.classList.add('is-holding');
+                cover.classList.add('hidden');
+                if (me.role === 'impostor') {
+                    impostorContent.classList.remove('hidden');
+                    solverContent.classList.add('hidden');
+                    card.className = 'hold-card is-holding relative overflow-hidden rounded-3xl border-2 border-rose-500 bg-gradient-to-br from-rose-950 via-slate-900 to-rose-950 min-h-[250px] flex flex-col items-center justify-center p-6 text-center cursor-pointer shadow-2xl shadow-rose-950/50';
+                } else {
+                    solverContent.classList.remove('hidden');
+                    impostorContent.classList.add('hidden');
+                    card.className = 'hold-card is-holding relative overflow-hidden rounded-3xl border-2 border-emerald-500 bg-gradient-to-br from-emerald-950 via-slate-900 to-emerald-950 min-h-[250px] flex flex-col items-center justify-center p-6 text-center cursor-pointer shadow-2xl shadow-emerald-950/50';
+                }
+            } else {
+                card.classList.remove('is-holding');
+                cover.classList.remove('hidden');
+                solverContent.classList.add('hidden');
+                impostorContent.classList.add('hidden');
+                card.className = 'hold-card relative overflow-hidden rounded-3xl border-2 border-slate-700/80 bg-slate-900 min-h-[250px] flex flex-col items-center justify-center p-6 text-center cursor-pointer shadow-2xl';
+            }
+        };
+
+        // --- Szavazat leadása ---
+        window.castVote = async function(targetId) {
+            if (!roomData || roomData.status !== 'voting') return;
+            const me = roomData.players ? roomData.players[currentUserId] : null;
+            if (!me || !me.alive) return;
+
+            try {
+                await updateDoc(getRoomRef(currentRoomCode), {
+                    [`votes.${currentUserId}`]: targetId
+                });
+            } catch (err) {
+                showFirebaseError(err.code, err.message);
+                showToast('Nem sikerült rögzíteni a szavazatot.', 'error');
+            }
+        };
+
+        // --- Alkalmazás indítása azonnal (nem blokkolva az Auth-ra) ---
+        function bootApp() {
+            if (window.lucide) lucide.createIcons();
+
+            // Mentett játékosnév visszatöltése
+            const savedName = localStorage.getItem('vs_player_name');
+            if (savedName) {
+                const nameInput = document.getElementById('input-player-name');
+                if (nameInput) nameInput.value = savedName;
+            }
+
+            // URL ?room=XXXXXX paraméter ellenőrzése
+            const params = new URLSearchParams(window.location.search);
+            const roomParam = params.get('room');
+
+            if (roomParam && roomParam.trim().length === 6) {
+                showJoinView(roomParam.trim());
+            } else {
+                switchView('home');
+            }
+
+            // Háttérben elindítjuk a nem blokkoló Firebase hitelesítést
+            initNonBlockingAuth();
+        }
+
+        bootApp();
+    </script>
+</body>
+</html>
