@@ -306,38 +306,39 @@
 
                     <!-- Küldetéstéma választó -->
                     <div class="space-y-2">
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Küldetéstéma</label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="theme-selector-grid">
-                            <button type="button" data-action="select-theme" data-id="space" data-theme="space" class="theme-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-indigo-600/20 border-indigo-500 text-white">
-                                <span class="text-xl pointer-events-none">🚀</span>
-                                <div class="pointer-events-none">
-                                    <div class="font-bold text-sm">Űrállomás / Terhelés</div>
-                                    <div class="text-[11px] text-slate-400">Célállomás, reaktor és pajzs terhelés</div>
-                                </div>
-                            </button>
-                            <button type="button" data-action="select-theme" data-id="heist" data-theme="heist" class="theme-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700">
-                                <span class="text-xl pointer-events-none">💎</span>
-                                <div class="pointer-events-none">
-                                    <div class="font-bold text-sm">Aranyrablás</div>
-                                    <div class="text-[11px] text-slate-400">Bankba jutás, széf és menekülés</div>
-                                </div>
-                            </button>
-                            <button type="button" data-action="select-theme" data-id="lab" data-theme="lab" class="theme-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700">
-                                <span class="text-xl pointer-events-none">🧬</span>
-                                <div class="pointer-events-none">
-                                    <div class="font-bold text-sm">Víruslabor</div>
-                                    <div class="text-[11px] text-slate-400">Ellenszer szintézis és adatszerver</div>
-                                </div>
-                            </button>
-                            <button type="button" data-action="select-theme" data-id="free" data-theme="free" class="theme-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700">
-                                <span class="text-xl pointer-events-none">🎲</span>
-                                <div class="pointer-events-none">
-                                    <div class="font-bold text-sm">Szabad játék / Saját téma</div>
-                                    <div class="text-[11px] text-slate-400">Saját körönkénti szituációkhoz</div>
-                                </div>
-                            </button>
-                        </div>
-                    </div>
+    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Küldetéstéma</label>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="theme-selector-grid">
+        <button type="button" data-action="select-theme" data-id="party" data-theme="party" class="theme-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-indigo-600/20 border-indigo-500 text-white">
+            <span class="text-xl pointer-events-none">🎉</span>
+            <div class="pointer-events-none">
+                <div class="font-bold text-sm">Házibuli mentése</div>
+                <div class="text-[11px] text-slate-400">Kaja-pia, szomszéd, hazajutás</div>
+            </div>
+        </button>
+        <button type="button" data-action="select-theme" data-id="vacation" data-theme="vacation" class="theme-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700">
+            <span class="text-xl pointer-events-none">🏖️</span>
+            <div class="pointer-events-none">
+                <div class="font-bold text-sm">Közös nyaralás</div>
+                <div class="text-[11px] text-slate-400">Vacsora, esőnap, kulcs és pakolás</div>
+            </div>
+        </button>
+        <button type="button" data-action="select-theme" data-id="everyday" data-theme="everyday" class="theme-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700">
+            <span class="text-xl pointer-events-none">🚌</span>
+            <div class="pointer-events-none">
+                <div class="font-bold text-sm">Kirándulás / Hétköznapi káosz</div>
+                <div class="text-[11px] text-slate-400">Lekésett busz, lemerült teló, víz</div>
+            </div>
+        </button>
+        <button type="button" data-action="select-theme" data-id="free" data-theme="free" class="theme-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700">
+            <span class="text-xl pointer-events-none">🎲</span>
+            <div class="pointer-events-none">
+                <div class="font-bold text-sm">Szabad játék / Saját téma</div>
+                <div class="text-[11px] text-slate-400">Saját körönkénti szituációkhoz</div>
+            </div>
+        </button>
+    </div>
+</div>
+
 
                     <!-- Imposztorok száma -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
@@ -889,244 +890,244 @@
         const db = getFirestore(app);
 
         // --- KÜLDETÉSTÉMÁK, NYOMOK ÉS TITKOS JÁTÉKMESTERI MEGOLDÁSKULCSOK ---
-        const MISSIONS_DATA = {
-            space: {
-                name: '🚀 Űrállomás / Terhelés',
+       const MISSIONS_DATA = {
+            party: {
+                name: '🎉 Házibuli mentése',
                 stations: [
                     {
-                        title: '1. Állomás: Pályamódosítás és Célállomás',
-                        brief: 'A hajtóművek vészüzemmódba kapcsoltak. A csapatnak közösen kell kiválasztania a biztonságos célállomást és a tolóerő-terhelést.',
+                        title: '1. Állomás: Kaja és pia pótlás',
+                        brief: 'Este 20:50 van, elfogyott a jég és a rágcsa. A csapatnak el kell döntenie, ki és hova ugorjon el a 21:00-s zárás előtt.',
                         solverClues: [
-                            'Navigációs napló: A Kepler-4 dokkolóállomás gravitációs mezeje stabil, a Titan-2 bázis körül ionvihar tombol.',
-                            'Terhelés-szenzor: A főhajtómű maximum 65%-os terheléssel járatható túlhevülés nélkül.',
-                            'Rádiójel: A Kepler-4 irányítótornya fogadta a vészjelzésünket és szabad pályát adott.'
+                            'Óra és infó: A sarki kisbolt 21:00-kor zár, a benzinkút viszont 0–24-es és 5 perc séta.',
+                            'Készlet: A benzinkúton van jég, chips és üdítő is, csak kicsit drágább.',
+                            'Logisztika: Ha most azonnal elindultok, még beértek a kocsival a sarki boltba is.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Érvelj amellett, hogy a Titan-2 bázis közelebb van, és 95%-os tolóerővel azonnal odaértek.',
-                            'Félrevezető tipp: Állítsd azt, hogy a Kepler-4 dokkolója le van zárva karbantartás miatt.',
-                            'Félrevezető tipp: Javasold a teljes, 100%-os tolóerő azonnali ráadását a gyorsabb érkezésért.'
+                            'Félrevezető tipp: Állítsd, hogy a nagy szupermarket pénteken 22:00-ig nyitva van, ezért oda érdemes menni.',
+                            'Félrevezető tipp: Mondd, hogy a benzinkúton egyáltalán nincs jég és rágcsa.',
+                            'Félrevezető tipp: Javasold, hogy várjatok még 20 percet, hátha valaki más hoz.'
                         ],
-                        gmSolution: 'HELYES CÉL: Kepler-4 állomás elérése legfeljebb 65%-os hajtómű-terheléssel. • SZABOTÁZS: Ha a csapat a Titan-2 bázist választja, vagy 65% feletti (pl. 90-100%) terhelést szavaz meg.'
+                        gmSolution: 'HELYES DÖNTÉS: A benzinkút (0–24) vagy azonnali indulás a sarki boltba 21:00 előtt. • SZABOTÁZS: Ha a zárt szupermarketre szavaznak, vagy feleslegesen várnak.'
                     },
                     {
-                        title: '2. Állomás: Reaktor és Pajzs terheléselosztás',
-                        brief: 'Mikrometeorit-raj közeledik. El kell osztani a reaktor 100 egységnyi energiáját a Pajzs, a Létfenntartás és a Szenzorok között.',
+                        title: '2. Állomás: Szomszéd-vészhelyzet',
+                        brief: 'Kopogtat az alsó szomszéd, hogy túl hangos a zene. Hogyan reagáltok úgy, hogy ne legyen balhé, de ne is haljon meg a buli?',
                         solverClues: [
-                            'Mérnöki kézikönyv: A külső pajzsoknak legalább 50 egység kell az ütközések kivédéséhez.',
-                            'Létfenntartás: 30 egység elég a legénység oxigénellátásához 20 percig.',
-                            'Szenzorok: A radaroknak 20 egység is elegendő a pályakövetéshez.'
+                            'Akusztika: A mélynyomó adja a rezgést lefelé, a hangerő felétől már nem hallani a lakásban.',
+                            'Taktika: Ha egy barátságos ember nyit ajtót és megígéri, hogy lejjebb veszi a basszust, általában elmegy.',
+                            'Ablakok: A bukóablak zárása csökkenti az utcai zajt, de a padlón át így is átmegy a dübörgés.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Mondd azt, hogy a pajzsoknak elég 25 egység, és a legtöbb energiát a szenzorokra kell tenni.',
-                            'Félrevezető tipp: Ragaszkodj ahhoz, hogy a létfenntartásnak minimum 60 egység kell, különben megfulladtok.',
-                            'Félrevezető tipp: Javasold a reaktor túlpörgetését 120 egységre (ami leolvadást okoz).'
+                            'Félrevezető tipp: Mondd, hogy elég becsukni az ablakot, a hangerő és a basszus maradhat.',
+                            'Félrevezető tipp: Javasold, hogy ne nyissatok ajtót, úgyis megunja és elmegy.',
+                            'Félrevezető tipp: Állítsd, hogy a szomszéd mindig ok nélkül kopog, érdemes feljebb tekerni.'
                         ],
-                        gmSolution: 'HELYES ELOSZTÁS: Pajzs ≥ 50 egység, Létfenntartás ≈ 30 egység, Szenzorok ≈ 20 egység (összesen max. 100 egység). • SZABOTÁZS: Ha a pajzs 50 alá kerül, vagy 100 fölé terhelik a reaktort.'
+                        gmSolution: 'HELYES LÉPÉS: Udvarias ajtónyitás + basszus/hangerő visszavétele. • SZABOTÁZS: Ajtó ignorálása, csak ablakcsukás vagy hangerőemelés.'
                     },
                     {
-                        title: '3. Állomás: Oxigén- és Hűtőkör kiegyenlítés',
-                        brief: 'A B-szektorban megugrott a hőmérséklet, miközben az oxigénnyomás csökken. Melyik vezetéket és hűtőkört nyitjátok meg?',
+                        title: '3. Állomás: Kiömlött kóla a kanapéra',
+                        brief: 'Valaki ráborította a kólát a világos szövetkanapéra. Mi az első és legbiztonságosabb lépés?',
                         solverClues: [
-                            'Diagnosztika: A Kék hűtővezeték sértetlen, a Piros vezeték tömítése megsérült.',
-                            'Szelep-protokoll: Előbb a B-szektor hőelvezetését kell megnyitni, és csak utána az oxigén-utánpótlást.',
-                            'Nyomásmérő: A tartalék nitrogén-oxigén keverék a 2-es tartályból biztonságos.'
+                            'Elsősegély: Papírtörlővel vagy ronggyal fel kell itatni – dörzsölni tilos, mert szétkeni.',
+                            'Tisztítás: Hideg víz és enyhe szódabikarbóna/szappan segít a legjobban.',
+                            'Időzítés: Minél hamarabb felitatjátok, annál kisebb a folt.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Állítsd, hogy a Kék vezeték eldugult, ezért a Piros vezetéket kell teljes nyomással megnyitni.',
-                            'Félrevezető tipp: Javasold, hogy azonnal engedjétek rá a tiszta oxigént a forró reaktortérre.',
-                            'Félrevezető tipp: Mondd, hogy a 2-es tartály szennyezett, az 1-es tartályt kell használni.'
+                            'Félrevezető tipp: Javasold, hogy forró vízzel és erős mosószerrel dörzsöljétek át azonnal.',
+                            'Félrevezető tipp: Mondd, hogy szórjatok rá só helyett lisztet és hagyjátok reggelig.',
+                            'Félrevezető tipp: Állítsd, hogy rá kell teríteni egy plédet, és nem is látszik.'
                         ],
-                        gmSolution: 'HELYES LÉPÉS: A Kék hűtővezeték megnyitása először, majd a 2-es tartály oxigénjének beengedése. • SZABOTÁZS: Ha a Piros vezetéket nyitják meg, vagy hűtés nélkül engednek rá oxigént.'
+                        gmSolution: 'HELYES LÉPÉS: Felitatás dörzsölés nélkül, hideg vizes/szódabikarbónás kezelés. • SZABOTÁZS: Dörzsölés, forró víz vagy a probléma elrejtése.'
                     },
                     {
-                        title: '4. Állomás: Kommunikációs átjátszó hangolása',
-                        brief: 'A Kepler-4 irányítóközpont csak egy szűk frekvenciasávon fogadja a dokkolási kódot az aszteroidamezőn át.',
+                        title: '4. Állomás: Hazajutás éjjel 1-kor',
+                        brief: 'A csapat fele a város másik végén lakik. Hogyan juttok haza ésszerűen?',
                         solverClues: [
-                            'Frekvencia-tábla: Az alacsony (14 MHz-es) jel hatol át tisztán a mágneses zavarmezőn.',
-                            'Antenna-irány: A Hold-átjátszó felé kell fordítani az antennát, nem közvetlenül a bázis felé.',
-                            'Adásteljesítmény: Rövid, impulzusos jeladás kerüli el a túlterhelést.'
+                            'Menetrend: Az éjszakai busz 12 perc múlva indul a sarkról, és 15 perc alatt ott van.',
+                            'Költség: Egyetlen nagy taxi most dupla annyiba kerülne, mint a busz.',
+                            'Csoport: Két embernek van józan sofőrje / kocsija a közelben.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Javasolj nagy teljesítményű, 90 MHz-es folyamatos sugárzást.',
-                            'Félrevezető tipp: Mondd, hogy a Hold-átjátszó kiesett, közvetlenül a bázisra kell lőni a jelet.',
-                            'Félrevezető tipp: Állítsd, hogy ki kell kapcsolni a navigációs számítógépet az adás idejére.'
+                            'Félrevezető tipp: Állítsd, hogy a busz már nem jár, és egyetlen megoldás a drága, külön taxizás.',
+                            'Félrevezető tipp: Javasold, hogy gyalogoljatok át a városon, úgyis jó a levegő.',
+                            'Félrevezető tipp: Mondd, hogy várjatok a megállóban 1 órát a következő körre.'
                         ],
-                        gmSolution: 'HELYES BEÁLLÍTÁS: 14 MHz-es (alacsony) impulzusos adás a Hold-átjátszón keresztül. • SZABOTÁZS: Ha magas frekvenciát vagy közvetlen, folyamatos sugárzást választanak.'
+                        gmSolution: 'HELYES DÖNTÉS: Éjszakai busz vagy józan sofőrös fuvar. • SZABOTÁZS: Feleslegesen drága/szétszórt taxizás vagy gyaloglás.'
                     },
                     {
-                        title: '5. Állomás: Végső dokkolási manőver',
-                        brief: 'Megérkeztetek a Kepler-4 állomáshoz. Melyik zsiliphez dokkoltok és milyen sorrendben oldjátok a mágneszárat?',
+                        title: '5. Állomás: Rendrakás a zárás előtt',
+                        brief: 'Másnap délben jönnek a szülők / főbérlő. Mit intéztek el még ma este?',
                         solverClues: [
-                            'Irányítótorony: A 3-as számú keleti dokkolókapu szabad és fogadásra kész.',
-                            'Zsilip-szabály: Dokkolás után előbb légnyomás-kiegyenlítés, utána a zöld retesz oldása.',
-                            'Fékezőrakéták: Az utolsó 50 méteren csak a manőverező fúvókák használhatók.'
+                            'Szag és ragacs: A poharakat, pizzásdobozokat és ételmaradékot még éjjel ki kell vinni.',
+                            'Szellőztetés: 10 perc kereszthuzat csodát tesz a füst- és ételszaggal.',
+                            'Felületek: A ragacsos foltokat most a legkönnyebb letörölni.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Mondd, hogy az 1-es északi kapu a legközelebbi, ott kell kikötni.',
-                            'Félrevezető tipp: Javasold a zsilip azonnali mechanikus feltépését nyomáskiegyenlítés nélkül.',
-                            'Félrevezető tipp: Állítsd, hogy a főhajtóművel kell fékezni az utolsó métereken.'
+                            'Félrevezető tipp: Mondd, hogy ráér minden reggel 11:50-kor is, most aludjatok.',
+                            'Félrevezető tipp: Javasold, hogy a maradékot tömjétek be a kanapé mögé.',
+                            'Félrevezető tipp: Állítsd, hogy illatosítóval el lehet tüntetni a kukát.'
                         ],
-                        gmSolution: 'HELYES DOKKOLÁS: 3-as keleti dokkolókapu, manőverező fúvókákkal, majd nyomáskiegyenlítés után zöld retesz. • SZABOTÁZS: Másik kapu választása, főhajtóműves fékezés vagy azonnali zsilipnyitás.'
+                        gmSolution: 'HELYES ZÁRÁS: Kaja/poharak kivitele, letörlés és szellőztetés még este. • SZABOTÁZS: Minden halasztása reggelre vagy elrejtése.'
                     }
                 ]
             },
-            heist: {
-                name: '💎 Aranyrablás',
+            vacation: {
+                name: '🏖️ Közös nyaralás',
                 stations: [
                     {
-                        title: '1. Állomás: Bejutás a bank épületébe',
-                        brief: 'A Nemzeti Bank épületét őrök, kamerák és mozgásérzékelők védik. Hogyan és mikor juttok be az épületbe?',
+                        title: '1. Állomás: Vacsorahely választás',
+                        brief: '8-an vagytok és éhesek. Hova üljön be a társaság foglalás nélkül?',
                         solverClues: [
-                            'Alaprajz: A tetőn lévő szellőzőakna rácsa belülről nincs bekötve a riasztóba, és az alagsori kazánházba vezet.',
-                            'Őrségváltás: Éjjel 02:00-kor van 4 perces őrségváltás, amikor a tetőőr lemegy kávézni.',
-                            'Kamerák: A nyugati tűzlépcső kamerája csak 20 másodpercenként pásztázza a tetőfeljárót.'
+                            'Helyismeret: A part menti pizzázóban péntek este nincs hely 8 főre foglalás nélkül.',
+                            'Alternatíva: A belső utcai bisztróban van hosszú asztal és gyors kiszolgálás.',
+                            'Távolság: Mindkét hely 6–7 perc sétára van.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Érvelj amellett, hogy a hátsó teherportán át kell bemenni hamis futárigazolvánnyal éjfélkor.',
-                            'Félrevezető tipp: Állítsd azt, hogy a szellőzőaknában lézeres mozgásérzékelők vannak, ezért az öngyilkosság.',
-                            'Félrevezető tipp: Javasold a főbejárat üvegének kivágását 03:30-kor.'
+                            'Félrevezető tipp: Állítsd, hogy a part menti pizzázóban mindig van szabad asztal 8 főre.',
+                            'Félrevezető tipp: Javasold, hogy álljatok sorba a legfelkapottabb helyen 1,5 órát.',
+                            'Félrevezető tipp: Mondd, hogy a bisztró már bezárt.'
                         ],
-                        gmSolution: 'HELYES BEJUTÁS: Éjjel 02:00-kor az őrségváltás alatt, a nyugati tűzlépcsőn át a tetőn lévő szellőzőaknán keresztül. • SZABOTÁZS: Teherporta, főbejárat vagy más időpont választása.'
+                        gmSolution: 'HELYES DÖNTÉS: Belső utcai bisztró (vagy előre egyeztetett alternatíva). • SZABOTÁZS: Telt házas helyre való felesleges átvonulás.'
                     },
                     {
-                        title: '2. Állomás: A lézeres folyosó és őrszoba kikerülése',
-                        brief: 'A páncélterem előtti folyosón sűrű lézerrács és egy biztonsági őr állja utatokat.',
+                        title: '2. Állomás: Esős délután',
+                        brief: 'Leszakadt az ég, a strandolás ugrott. Mi legyen a délutáni program?',
                         solverClues: [
-                            'Műszaki terv: A szellőzőből nyíló szervizalagút közvetlenül a lézerrács mögé vezet.',
-                            'Altatógáz / Elterelés: A kávéautomatába csempészett altató vagy a tűzjelző tesztmódja elvonja az őr figyelmét.',
-                            'Elektromos doboz: A kék vezeték csak a folyosói díszvilágítást kapcsolja le.'
+                            'Program: A közeli múzeum ma ingyenes, és van mellette fedett kávézó.',
+                            'Időjárás: A radar szerint legalább 3 óráig esni fog.',
+                            'Társaság: Egy közeli társasjáték-kávézóban is van szabad box.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Mondd, hogy a kék vezeték elvágása kikapcsolja az egész lézerrácsot és a riasztót.',
-                            'Félrevezető tipp: Javasold az őr hangos leütését a folyosó közepén.',
-                            'Félrevezető tipp: Állítsd, hogy a szervizalagút be van falazva.'
+                            'Félrevezető tipp: Mondd, hogy 5 perc múlva eláll, menjetek ki a mólóra.',
+                            'Félrevezető tipp: Javasold a szabadtéri csónakázást a viharban.',
+                            'Félrevezető tipp: Állítsd, hogy minden beltéri hely zárva van.'
                         ],
-                        gmSolution: 'HELYES ÁTJUTÁS: A szervizalagút használata a lézerrács kikerülésére, miközben csendes eltereléssel távol tartják az őrt. • SZABOTÁZS: Kábelvágás, nyílt támadás vagy a lézerrácson való átkelés.'
+                        gmSolution: 'HELYES DÖNTÉS: Beltéri program (múzeum, kávézó, társas). • SZABOTÁZS: Szabadtéri/veszélyes program erőltetése.'
                     },
                     {
-                        title: '3. Állomás: Biometrikus és elektronikus előzár',
-                        brief: 'A páncélterem külső ajtaja ujjlenyomat-olvasót és 4 számjegyű napi kódot kér.',
+                        title: '3. Állomás: Kocsik és tankolás',
+                        brief: 'Két autóval mentek a kilátóhoz, de az egyikben alig van üzemanyag.',
                         solverClues: [
-                            'Megfigyelés: Az igazgató poharáról levett lenyomat csak a jobb hüvelykujjra működik.',
-                            'Napi kód: Az igazgató asztali naptárában bekarikázott dátum (1984) a biztonsági kód.',
-                            'Mechanikus vészzár: Ha a digitális panel 3-szor hibázik, néma riasztást küld.'
+                            'Műszerfal: A kettes kocsi csak a legközelebbi kútig bírja, a hegyi úton kifogyna.',
+                            'Megoldás: 5 perc kitérővel megtankoltok, és utána együtt mentek tovább.',
+                            'Utasok: Át lehet ülni az egyes kocsiba a kútig, ha valaki siet.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Állítsd, hogy a rendszer a bal mutatóujjat kéri, és a kód az alapítási év (1920).',
-                            'Félrevezető tipp: Javasold a digitális panel lefeszítését feszítővassal.',
-                            'Félrevezető tipp: Mondd, hogy nyugodtan próbálgathattok több kódot is egymás után.'
+                            'Félrevezető tipp: Állítsd, hogy a tartalék lámpa még 120 km-t bír a hegyen is.',
+                            'Félrevezető tipp: Javasold, hogy hagyjátok ott a kocsit az út szélén.',
+                            'Félrevezető tipp: Mondd, hogy ne tankoljatok, mert a kút drága.'
                         ],
-                        gmSolution: 'HELYES NYITÁS: Jobb hüvelykujj-lenyomat + 1984-es kód elsőre beütve, roncsolás nélkül. • SZABOTÁZS: Rossz ujj/kód, vagy a panel fizikai megrongálása.'
+                        gmSolution: 'HELYES DÖNTÉS: Tankolás a hegyi út előtt (vagy átszervezés). • SZABOTÁZS: Üzemanyag-kockáztatás a hegyen.'
                     },
                     {
-                        title: '4. Állomás: A fő páncélterem széfjének feltörése',
-                        brief: 'Bent vagytok! A fő széf három mechanikus tárcsával és egy időzített retesszel van zárva.',
+                        title: '4. Állomás: Elveszett szobakulcs',
+                        brief: 'Este 23:00-kor nem találjátok a kulcsot. Mit léptek?',
                         solverClues: [
-                            'Széf-leírás: A tárcsákat először jobbra háromszor, majd balra kétszer kell tekerni a halk kattanásig.',
-                            'Akusztika: A hangos kattanás csapda-retesz, csak a halk kattanásnál szabad megállni.',
-                            'Polcok: Az aranyrudak alatti polcokon nincs súlyérzékelő, szabadon kipakolhatók.'
+                            'Infó: A recepció 22:00-kor bezárt, de a házigazda száma kint van a kapun.',
+                            'Másik lehetőség: Az egyik szobatárs táskájában lehet a pót-kulcskártya.',
+                            'Szabály: Az ablakon bemászni tilos és balesetveszélyes.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Figyelmeztesd a csapatot, hogy minden aranyrúd helyére homokzsákot kell tenni a súlyérzékelő miatt.',
-                            'Félrevezető tipp: Mondd, hogy a hangos kattanás jelzi a helyes számot.',
-                            'Félrevezető tipp: Javasolj kis robbanótöltetet a zsanérokra.'
+                            'Félrevezető tipp: Mondd, hogy várjatok a zárt recepciónál, biztos jön valaki.',
+                            'Félrevezető tipp: Javasold a földszinti ablak befeszítését.',
+                            'Félrevezető tipp: Állítsd, hogy a házigazda éjjel nem veheti fel.'
                         ],
-                        gmSolution: 'HELYES FELTÖRÉS: Jobbra 3x, balra 2x tekerés a halk kattanásig, majd az aranyrudak közvetlen kipakolása. • SZABOTÁZS: Hangos kattanásig tekerés, robbantás vagy felesleges időhúzás homokzsákokkal.'
+                        gmSolution: 'HELYES DÖNTÉS: Házigazda felhívása / pót-kulcskártya ellenőrzése. • SZABOTÁZS: Ablakfeszítés vagy felesleges várakozás.'
                     },
                     {
-                        title: '5. Állomás: Menekülés az arannyal',
-                        brief: 'A táskák tele vannak arannyal, de a főúton rendőrautók tűnnek fel. Merre menekültök?',
+                        title: '5. Állomás: Kijelentkezés reggel',
+                        brief: '10:00-kor el kell hagyni a szállást, most 9:30 van. Mi a sorrend?',
                         solverClues: [
-                            'Térkép: A pince kazánházából nyíló régi metróalagút a folyópartra vezet, ahol motorcsónak vár.',
-                            'Álcázás: A takarítószemélyzet ruhájában a metróalagút felé senki nem állít meg.',
-                            'Rádióforgalom: A rendőrség csak a főbejáratot és a környező utcákat zárta le.'
+                            'Időzítés: 30 perc alatt éppen ki lehet pakolni és átnézni a szobákat.',
+                            'Reggeli: A pékség az úton van, ott tudtok kávézni és enni.',
+                            'Kaució: A kulcsleadásnál nem jó a késés.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Mondd, hogy a metróalagutat elárasztotta a víz, a főbejáraton át kell kirohanni a furgonhoz.',
-                            'Félrevezető tipp: Javasold, hogy váljatok szét és egyenként fussatok ki az utcára.',
-                            'Félrevezető tipp: Állítsd, hogy a tetőn át helikopterrel kell menekülni.'
+                            'Félrevezető tipp: Javasold, hogy előbb üljön le mindenki kényelmesen reggelizni.',
+                            'Félrevezető tipp: Mondd, hogy a csomagokat majd délután jöttök elhozni.',
+                            'Félrevezető tipp: Állítsd, hogy a 10:00 csak ajánlott időpont.'
                         ],
-                        gmSolution: 'HELYES MENEKÜLÉS: A pince kazánházából nyíló régi metróalagúton át a folyóparti motorcsónakhoz. • SZABOTÁZS: Utcai futás, főbejárat vagy szétválás.'
+                        gmSolution: 'HELYES DÖNTÉS: Pakolás, szobaellenőrzés és kijelentkezés 10:00-ig. • SZABOTÁZS: Reggelizés/időhúzás a kulcsleadás előtt.'
                     }
                 ]
             },
-            lab: {
-                name: '🧬 Víruslabor',
+            everyday: {
+                name: '🚌 Kirándulás / Hétköznapi káosz',
                 stations: [
                     {
-                        title: '1. Állomás: A mutálódott törzs izolálása',
-                        brief: 'Öt kémcső közül kell kiválasztani a valódi vírusmintát és stabilizálni a mintatartóban.',
+                        title: '1. Állomás: Lekésett busz',
+                        brief: 'Most ment el a busz, a következő csak 1 óra múlva jön. Mi a terv?',
                         solverClues: [
-                            'Mikroszkóp: A valódi vírus DNS-lánca kék fluoreszcenciát mutat UV-fény alatt.',
-                            'Hőmérséklet: -4 Celsius-fokon a minta inaktív marad, szobahőmérsékleten terjedni kezd.',
-                            'Centrifuga: 3000-es fordulatszámon válik szét tisztán a szérum.'
+                            'Alternatíva: A vasútállomás 8 perc séta, és 20 perc múlva indul vonat ugyanoda.',
+                            'Időnyereség: Így legalább fél órát spóroltok.',
+                            'Jegy: A meglévő bérlet/jegy egyeztethető a pénztárnál.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Mondd, hogy a zölden világító minta az igazi kórokozó.',
-                            'Félrevezető tipp: Javasold a minta felmelegítését 37 fokra a gyorsabb vizsgálathoz.',
-                            'Félrevezető tipp: Állítsd, hogy maximális (10000-es) fordulatszámon kell centrifugálni.'
+                            'Félrevezető tipp: Állítsd, hogy a vonat nem áll meg a célállomásnál.',
+                            'Félrevezető tipp: Javasold, hogy üljétek végig az 1 órát a megállóban.',
+                            'Félrevezető tipp: Mondd, hogy a busz 2 perc múlva visszafordul.'
                         ],
-                        gmSolution: 'HELYES IZOLÁLÁS: Kék UV-fluoreszcenciás minta kiválasztása, -4 °C-on tartva, 3000-es centrifugálással. • SZABOTÁZS: Zöld minta, melegítés vagy túl magas fordulatszám.'
+                        gmSolution: 'HELYES DÖNTÉS: Átsétálás a vonathoz / alternatív útvonal. • SZABOTÁZS: Felesleges 1 órás várakozás.'
                     },
                     {
-                        title: '2. Állomás: Karantén és Szellőzőrendszer',
-                        brief: 'Meg kell akadályozni, hogy a spórák átjussanak a B-szárnyba, miközben bent dolgoztok.',
+                        title: '2. Állomás: Lemerült telefonok',
+                        brief: 'Mindenkinek 10% alatt az akksija, és még kell a térkép.',
                         solverClues: [
-                            'Légtechnika: A HEPA-szűrők bekapcsolása után enyhe túlnyomást kell tartani a tiszta zónában.',
-                            'Vezérlőpult: A zöld gomb indítja a teljes szárny-lezárást, a sárga csak szűrőtisztítás.',
-                            'Zsilip: A B-szárny tűzgátló ajtaját manuálisan is reteszelni kell.'
+                            'Eszköz: Az egyik táskában van kábel, a közeli kávézóban pedig adnak powerbankot.',
+                            'Spórolás: Repülőgép/takarékos mód + képernyőfény lejjebb.',
+                            'Navigáció: Egy ember nézze a térképet, a többiek zárják le a kijelzőt.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Javasold a szellőzés teljes kikapcsolását szűrők nélkül.',
-                            'Félrevezető tipp: Mondd, hogy a sárga gomb zárja le a B-szárnyat.',
-                            'Félrevezető tipp: Állítsd, hogy vákuumot kell létrehozni a tiszta zónában.'
+                            'Félrevezető tipp: Javasold, hogy mindenki kapcsolja be a maximális fényerőt és a GPS-t.',
+                            'Félrevezető tipp: Mondd, hogy a kávézóban nem töltenek.',
+                            'Félrevezető tipp: Állítsd, hogy a lemerült telefon nem gond, menjetek hasraütésre.'
                         ],
-                        gmSolution: 'HELYES LEZÁRÁS: HEPA-szűrők + túlnyomás a tiszta zónában, zöld gomb és manuális tűzgátló retesz. • SZABOTÁZS: Szűrők kikapcsolása, sárga gomb vagy vákuum.'
+                        gmSolution: 'HELYES DÖNTÉS: Takarékos mód + töltés/powerbank. • SZABOTÁZS: Akku pazarlása vagy töltés elutasítása.'
                     },
                     {
-                        title: '3. Állomás: Ellenszer hatóanyagának keverése',
-                        brief: 'Ki kell választani a hatóanyagot, az oldószert és a katalizátor mennyiségét.',
+                        title: '3. Állomás: Elfogyott a víz',
+                        brief: 'Meleg van, elfogyott a víz, és még 40 perc van a célig.',
                         solverClues: [
-                            'Kémiai jegyzet: Az X-12-es enzim semlegesíti a vírus fehérjeburkát mellékhatás nélkül.',
-                            'Oldószer: Desztillált vízben kell oldani, az alkohol kicsapja és tönkreteszi a hatóanyagot.',
-                            'Adagolás: Pontosan 2 ml katalizátor szükséges a reakcióhoz.'
+                            'Útvonal: Visszafelé 15 perc egy büfé/forrás, ahol lehet tölteni.',
+                            'Egészség: Kiszáradva továbbmenni rossz ötlet.',
+                            'Csapat: Együtt döntsetek, ne szakadjatok szét.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Érvelj amellett, hogy az alkoholos oldat sokkal gyorsabban hat.',
-                            'Félrevezető tipp: Mondd, hogy a Z-9-es vegyület az igazi ellenszer.',
-                            'Félrevezető tipp: Javasolj 10 ml katalizátort a biztos hatásért.'
+                            'Félrevezető tipp: Mondd, hogy a célnál tuti lesz ingyen víz, menjetek tovább.',
+                            'Félrevezető tipp: Javasold, hogy igyatok a pocsolyából.',
+                            'Félrevezető tipp: Állítsd, hogy 40 perc víz nélkül simán kibírható.'
                         ],
-                        gmSolution: 'HELYES RECEPT: X-12-es enzim + desztillált víz + 2 ml katalizátor. • SZABOTÁZS: Z-9 vegyület, alkoholos oldószer vagy túladagolt katalizátor.'
+                        gmSolution: 'HELYES DÖNTÉS: Vízpótlás a büfénél/forrásnál. • SZABOTÁZS: Víz nélküli továbbindulás.'
                     },
                     {
-                        title: '4. Állomás: Adatszerver mentése és Szintézis',
-                        brief: 'A szintézis-kamra 40 másodpercig fut, közben le kell menteni a kutatási adatokat a szerverről.',
+                        title: '4. Állomás: Sötétedés az ösvényen',
+                        brief: 'Kezd sötétedni: van egy meredek rövidítés és egy hosszabb, kivilágított út.',
                         solverClues: [
-                            'pH-protokoll: A kamrában semleges (7.0) pH-értéket kell tartani a teljes 40 másodperc alatt.',
-                            'Adatszerver: A 4-es számú titkosított meghajtóra kell menteni a képletet, nem a nyílt hálózatra.',
-                            'Kamraajtó: Csak a zöld fény felvillanása után szabad kinyitni.'
+                            'Biztonság: A meredek ösvényen csúszós a murva, lámpa nélkül kockázatos.',
+                            'Idő: A kivilágított út csak 10 perccel hosszabb.',
+                            'Fény: Csak egy telefonon van működő zseblámpa.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Mondd, hogy enyhén savas (5.0) közegben stabilabb az ellenszer.',
-                            'Félrevezető tipp: Javasold a kamra kinyitását 20 másodpercnél, nehogy túlfőjön.',
-                            'Félrevezető tipp: Állítsd, hogy a nyílt hálózatra kell feltölteni az adatokat.'
+                            'Félrevezető tipp: Állítsd, hogy a rövidítés 30 percet spórol, megéri.',
+                            'Félrevezető tipp: Javasold, hogy rohanjatok le a meredeken.',
+                            'Félrevezető tipp: Mondd, hogy a kivilágított út le van zárva.'
                         ],
-                        gmSolution: 'HELYES SZINTÉZIS: 7.0 pH-érték 40 mp-ig, zöld fény megvárása, mentés a 4-es meghajtóra. • SZABOTÁZS: Savas pH, korai ajtónyitás vagy nyílt hálózati feltöltés.'
+                        gmSolution: 'HELYES DÖNTÉS: Biztonságos, kivilágított útvonal. • SZABOTÁZS: Kockázatos, sötét rövidítés.'
                     },
                     {
-                        title: '5. Állomás: Fertőtlenítés és Kijárat nyitása',
-                        brief: 'Az ellenszer elkészült. Hogyan hagyjátok el biztonságosan a karanténzónát?',
+                        title: '5. Állomás: Közös kassza a pénztárnál',
+                        brief: 'Fizetni kell, de a kártyás terminál nem fogadja el az egyikőtök kártyáját.',
                         solverClues: [
-                            'Protokoll: Előbb az aeroszolos fertőtlenítést kell lefuttatni a zsilipben, utána nyílik a kijárat.',
-                            'Főtartály: A szelepet az óramutató járásával ellentétesen kell eltekerni a palackozáshoz.',
-                            'Belépőkártya: A vezető kutató kártyája nyitja a külső karanténkaput.'
+                            'Megoldás: Készpénzzel összedobjátok, és később utalással rendezitek.',
+                            'Másik kártya: Van a csapatban működő bankkártya.',
+                            'Sor: Nem kell szétverni a csoportot.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Javasold a karanténkapu azonnali feltörését fertőtlenítés nélkül.',
-                            'Félrevezető tipp: Mondd, hogy a szelepet óramutató járásával megegyezően kell tekerni.',
-                            'Félrevezető tipp: Állítsd, hogy az eredeti mintákat meg kell semmisíteni a kijárat nyitása előtt.'
+                            'Félrevezető tipp: Javasold, hogy egy ember menjen el 15 percre ATM-et keresni.',
+                            'Félrevezető tipp: Mondd, hogy hagyjátok ott a cuccokat a pultnál.',
+                            'Félrevezető tipp: Állítsd, hogy utalással is lehet fizetni a kasszánál.'
                         ],
-                        gmSolution: 'HELYES KIJUTÁS: Aeroszolos fertőtlenítés lefuttatása, szelep balra (óramutatóval ellentétesen), majd kilépés a vezető kutató kártyájával. • SZABOTÁZS: Fertőtlenítés kihagyása vagy rossz szelep-irány.'
+                        gmSolution: 'HELYES DÖNTÉS: Működő kártya / készpénzes összedobás + utólagos elszámolás. • SZABOTÁZS: Felesleges szétválás vagy fizetés halogatása.'
                     }
                 ]
             },
@@ -1201,6 +1202,7 @@
                 ]
             }
         };
+
 
         // --- ÁLLAPOTKEZELÉS ---
         function getOrCreateLocalSessionId() {
