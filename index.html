@@ -899,60 +899,76 @@
                         brief: 'Este 20:50 van, elfogyott a jég és a rágcsa. A csapatnak el kell döntenie, ki és hova ugorjon el a 21:00-s zárás előtt.',
                         solverClues: [
                             'Óra és infó: A sarki kisbolt 21:00-kor zár, a benzinkút viszont 0–24-es és 5 perc séta.',
-                            'Készlet: A benzinkúton van jég, chips és üdítő is, csak kicsit drágább.',
-                            'Logisztika: Ha most azonnal elindultok, még beértek a kocsival a sarki boltba is.'
+                            'Készlet: A benzinkúton biztosan van jég, chips és üdítő is, csak kicsit drágább.',
+                            'Logisztika: Ha most azonnal elindultok, még beértek a sarki kisboltba is.',
+                            'Kiszállítás: A Wolt/Foodora péntek este most 45–60 percet ír.',
+                            'Tömeg: A nagy szupermarket pénteken a környéken mindig 21:00-kor zár, mint a kisbolt.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Állítsd, hogy a nagy szupermarket pénteken 22:00-ig nyitva van, ezért oda érdemes menni.',
-                            'Félrevezető tipp: Mondd, hogy a benzinkúton egyáltalán nincs jég és rágcsa.',
-                            'Félrevezető tipp: Javasold, hogy várjatok még 20 percet, hátha valaki más hoz.'
+                            '🎯 CÉL: Tereld őket a szupermarket vagy a rendelés felé (szabotázs, ha kifutnak az időből). • Tipp: Mondd, hogy a benzinkút mostanában nagyon drága, a rendelés kényelmesebb.',
+                            '🎯 CÉL: Szavazzák meg a szupermarketet vagy a várakozást. • Tipp: Hivatkozz arra, hogy a nagy áruházak pénteken általában tovább vannak nyitva, megéri átugrani.',
+                            '🎯 CÉL: Maradjanak bent és rendeljenek. • Tipp: Állítsd, hogy az appban szokott lenni gyors futár, és közben senkinek nem kell kimennie a hidegbe.',
+                            '🎯 CÉL: Húzzák az időt indulás előtt. • Tipp: Kérdezd körbe mindenkit, hogy pontosan milyen ízű chipset és üdítőt kér – teljen el pár perc.',
+                            '🎯 CÉL: Ne a benzinkutat válasszák. • Tipp: Mondd, hogy múltkor ott elfogyott a jég este, jobb lenne biztosabbra menni máshol.'
                         ],
-                        gmSolution: 'HELYES DÖNTÉS: A benzinkút (0–24) vagy azonnali indulás a sarki boltba 21:00 előtt. • SZABOTÁZS: Ha a zárt szupermarketre szavaznak, vagy feleslegesen várnak.'
+                        gmSolution: 'HELYES DÖNTÉS: A benzinkút (0–24) vagy azonnali indulás a sarki boltba 21:00 előtt. • SZABOTÁZS: Ha a szupermarketre szavaznak, házhoz rendelnek, vagy feleslegesen várnak.'
                     },
                     {
                         title: '2. Állomás: Szomszéd-vészhelyzet',
                         brief: 'Kopogtat az alsó szomszéd, hogy túl hangos a zene. Hogyan reagáltok úgy, hogy ne legyen balhé, de ne is haljon meg a buli?',
                         solverClues: [
-                            'Akusztika: A mélynyomó adja a rezgést lefelé, a hangerő felétől már nem hallani a lakásban.',
-                            'Taktika: Ha egy barátságos ember nyit ajtót és megígéri, hogy lejjebb veszi a basszust, általában elmegy.',
-                            'Ablakok: A bukóablak zárása csökkenti az utcai zajt, de a padlón át így is átmegy a dübörgés.'
+                            'Akusztika: A mélynyomó adja a rezgést lefelé, a basszus levétele sokat számít.',
+                            'Taktika: Egy nyugodt, udvarias ajtónyitás általában azonnal lehűti a szomszédot.',
+                            'Hangerő: 50%-os hangerőn is simán jó a hangulat, ha a hangszóró nincs a padlón.',
+                            'Ablakok: A bukóablak zárása csak az utcai zajt fogja meg, a padlón át ugyanúgy áthallatszik.',
+                            'Időzítés: Este 10 után már csendrendelet van, egy figyelmeztetés után jöhet a közös képviselő.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Mondd, hogy elég becsukni az ablakot, a hangerő és a basszus maradhat.',
-                            'Félrevezető tipp: Javasold, hogy ne nyissatok ajtót, úgyis megunja és elmegy.',
-                            'Félrevezető tipp: Állítsd, hogy a szomszéd mindig ok nélkül kopog, érdemes feljebb tekerni.'
+                            '🎯 CÉL: Maradjon ugyanúgy a basszus / ne vegyék le a hangerőt. • Tipp: Mondd, hogy csukjátok be az összes ablakot és ajtót, az általában teljesen megoldja a visszhangot.',
+                            '🎯 CÉL: Ne nyissanak ajtót udvariasan, vagy csak halogassák. • Tipp: Állítsd, hogy ha most kinyitjátok, vitába keveredtek; jobb előbb átrendezni a szobát csendben.',
+                            '🎯 CÉL: Maradjon a mélynyomó bekapcsolva. • Tipp: Érvelj azzal, hogy a szomszéd csak a magas hangokra érzékeny, elég egy kicsit a vokált visszavenni.',
+                            '🎯 CÉL: Válasszák a „szőnyeg alá söprést”. • Tipp: Mondd, hogy 10 perc múlva úgyis átváltotok chill zenére, addig már felesleges szólni neki.',
+                            '🎯 CÉL: Vigyék el a fókuszt a valódi megoldásról. • Tipp: Javasold, hogy kapcsoljátok le a villanyt és tegyetek úgy, mintha már vége lenne a bulinak.'
                         ],
-                        gmSolution: 'HELYES LÉPÉS: Udvarias ajtónyitás + basszus/hangerő visszavétele. • SZABOTÁZS: Ajtó ignorálása, csak ablakcsukás vagy hangerőemelés.'
+                        gmSolution: 'HELYES LÉPÉS: Udvarias ajtónyitás + basszus/hangerő visszavétele. • SZABOTÁZS: Ajtó ignorálása, csak ablakcsukás vagy a basszus/hangerő érintetlenül hagyása.'
                     },
                     {
                         title: '3. Állomás: Kiömlött kóla a kanapéra',
                         brief: 'Valaki ráborította a kólát a világos szövetkanapéra. Mi az első és legbiztonságosabb lépés?',
                         solverClues: [
-                            'Elsősegély: Papírtörlővel vagy ronggyal fel kell itatni – dörzsölni tilos, mert szétkeni.',
+                            'Elsősegély: Papírtörlővel vagy ronggyal óvatosan fel kell itatni – dörzsölni tilos.',
                             'Tisztítás: Hideg víz és enyhe szódabikarbóna/szappan segít a legjobban.',
-                            'Időzítés: Minél hamarabb felitatjátok, annál kisebb a folt.'
+                            'Időzítés: Minél hamarabb felitatjátok, annál kisebb eséllyel marad folt.',
+                            'Kémia: A meleg/forró víz fixálja a cukrot és a színezéket a szövetben.',
+                            'Eszköz: Egy tiszta mikroszálas kendő sokkal jobb, mint a nedves szivacs.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Javasold, hogy forró vízzel és erős mosószerrel dörzsöljétek át azonnal.',
-                            'Félrevezető tipp: Mondd, hogy szórjatok rá só helyett lisztet és hagyjátok reggelig.',
-                            'Félrevezető tipp: Állítsd, hogy rá kell teríteni egy plédet, és nem is látszik.'
+                            '🎯 CÉL: Dörzsöljék a foltot vagy használjanak meleg vizet. • Tipp: Mondd, hogy a cukros kóla csak langyos-meleg vízzel oldódik fel rendesen, a hideg csak megköti.',
+                            '🎯 CÉL: Erős vegyszert vagy dörzsölést válasszanak. • Tipp: Állítsd, hogy a folttisztítós szivaccsal érdemes határozottan átsúrolni, amíg még friss.',
+                            '🎯 CÉL: Hagyják állni a foltot száradásig. • Tipp: Javasold, hogy várjátok meg, míg megszárad, mert szárazon könnyebb lekefélni a cukrot.',
+                            '🎯 CÉL: Csak takarják el / halogassák. • Tipp: Mondd, hogy a huzatot reggel úgyis kimosod, most csak tegyetek rá egy törölközőt.',
+                            '🎯 CÉL: Rossz sorrendet válasszanak. • Tipp: Javasold, hogy előbb öntsetek rá egy kis vizet, hogy felhíguljon, és csak utána itassátok fel.'
                         ],
-                        gmSolution: 'HELYES LÉPÉS: Felitatás dörzsölés nélkül, hideg vizes/szódabikarbónás kezelés. • SZABOTÁZS: Dörzsölés, forró víz vagy a probléma elrejtése.'
+                        gmSolution: 'HELYES LÉPÉS: Felitatás dörzsölés nélkül, hideg vizes/szódabikarbónás kezelés. • SZABOTÁZS: Dörzsölés, meleg/forró víz, higítás vagy a folt száradni hagyása.'
                     },
                     {
                         title: '4. Állomás: Hazajutás éjjel 1-kor',
                         brief: 'A csapat fele a város másik végén lakik. Hogyan juttok haza ésszerűen?',
                         solverClues: [
                             'Menetrend: Az éjszakai busz 12 perc múlva indul a sarkról, és 15 perc alatt ott van.',
-                            'Költség: Egyetlen nagy taxi most dupla annyiba kerülne, mint a busz.',
-                            'Csoport: Két embernek van józan sofőrje / kocsija a közelben.'
+                            'Költség: Egy nagy taxi most csúcsidőben dupla áron megy, mint a busz.',
+                            'Csoport: Két embernek van józan sofőrje / kocsija a közelben.',
+                            'Biztonság: Ha együtt mentek a megállóig, senki nem sétál egyedül.',
+                            'Időjárás: Kint fúj a szél és esik, gyaloglás 40+ perc lenne.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Állítsd, hogy a busz már nem jár, és egyetlen megoldás a drága, külön taxizás.',
-                            'Félrevezető tipp: Javasold, hogy gyalogoljatok át a városon, úgyis jó a levegő.',
-                            'Félrevezető tipp: Mondd, hogy várjatok a megállóban 1 órát a következő körre.'
+                            '🎯 CÉL: Taxizzanak drágán vagy sétáljanak el. • Tipp: Mondd, hogy az éjszakai busz ilyenkor gyakran kimarad, kényelmesebb egyből két taxit hívni.',
+                            '🎯 CÉL: Válasszák a várakozást / halogatást. • Tipp: Javasold, hogy várjátok meg a következő járatot bent a melegben, úgyis jön majd valami.',
+                            '🎯 CÉL: Szakadjanak szét. • Tipp: Érvelj azzal, hogy mindenki gyorsabban hazaér, ha külön hív fuvart a saját címére.',
+                            '🎯 CÉL: Ne használják a józan sofőrt / buszt. • Tipp: Állítsd, hogy a buszmegállóba most sötét és kellemetlen sétálni, inkább gyalogoljatok a főúton.',
+                            '🎯 CÉL: Veszítsék el a 12 perces buszt. • Tipp: Mondd, hogy előbb még igyatok meg egy kávét / pakoljatok össze 15 perc alatt.'
                         ],
-                        gmSolution: 'HELYES DÖNTÉS: Éjszakai busz vagy józan sofőrös fuvar. • SZABOTÁZS: Feleslegesen drága/szétszórt taxizás vagy gyaloglás.'
+                        gmSolution: 'HELYES DÖNTÉS: Éjszakai busz (12 perc múlva) vagy józan sofőrös fuvar. • SZABOTÁZS: Feleslegesen drága/szétszórt taxizás, gyaloglás vagy a busz lekésetése.'
                     },
                     {
                         title: '5. Állomás: Rendrakás a zárás előtt',
@@ -960,14 +976,18 @@
                         solverClues: [
                             'Szag és ragacs: A poharakat, pizzásdobozokat és ételmaradékot még éjjel ki kell vinni.',
                             'Szellőztetés: 10 perc kereszthuzat csodát tesz a füst- és ételszaggal.',
-                            'Felületek: A ragacsos foltokat most a legkönnyebb letörölni.'
+                            'Felületek: A ragacsos foltokat most a legkönnyebb letörölni, reggelre rászáradnak.',
+                            'Reggeli idő: Másnap mindenki fáradt lesz, 10 perc alatt ma este több minden kész.',
+                            'Kuka: A nyitott szemeteszsákot nem jó bent hagyni éjszakára.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Mondd, hogy ráér minden reggel 11:50-kor is, most aludjatok.',
-                            'Félrevezető tipp: Javasold, hogy a maradékot tömjétek be a kanapé mögé.',
-                            'Félrevezető tipp: Állítsd, hogy illatosítóval el lehet tüntetni a kukát.'
+                            '🎯 CÉL: Halasszák a rendrakást reggelre. • Tipp: Mondd, hogy most mindenki fáradt, reggel 10 perc alatt friss fejjel gyorsabban meglesztek.',
+                            '🎯 CÉL: Ne vigyék ki a szemetet éjjel. • Tipp: Állítsd, hogy elég bekötni a zsákot és az előszobába tenni, majd reggel leviszi valaki.',
+                            '🎯 CÉL: Csak szag-elfedést használjanak. • Tipp: Javasold, hogy ne nyissátok ki az ablakot, mert kihűl a lakás – inkább fújjatok légfrissítőt.',
+                            '🎯 CÉL: A felmosást/törlést hagyják el. • Tipp: Mondd, hogy a konyhapult úgyis száraznak tűnik, elég csak elpakolni a poharakat.',
+                            '🎯 CÉL: Rejtsék el a dolgokat. • Tipp: Érvelj azzal, hogy a dobozokat nyugodtan berakhatjátok a gardróbba, amíg átjönnek.'
                         ],
-                        gmSolution: 'HELYES ZÁRÁS: Kaja/poharak kivitele, letörlés és szellőztetés még este. • SZABOTÁZS: Minden halasztása reggelre vagy elrejtése.'
+                        gmSolution: 'HELYES ZÁRÁS: Kaja/poharak kivitele, letörlés és szellőztetés még este. • SZABOTÁZS: Minden halasztása reggelre, szag-elfedés vagy elrejtés.'
                     }
                 ]
             },
@@ -980,14 +1000,18 @@
                         solverClues: [
                             'Helyismeret: A part menti pizzázóban péntek este nincs hely 8 főre foglalás nélkül.',
                             'Alternatíva: A belső utcai bisztróban van hosszú asztal és gyors kiszolgálás.',
-                            'Távolság: Mindkét hely 6–7 perc sétára van.'
+                            'Távolság: Mindkét hely 6–7 perc sétára van a szállástól.',
+                            'Ár-érték: A bisztróban hasonló az ár, de a pizzázóban 1 órát is várni kell az ételre.',
+                            'Értékelés: A bisztrót a helyiek is ajánlották.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Állítsd, hogy a part menti pizzázóban mindig van szabad asztal 8 főre.',
-                            'Félrevezető tipp: Javasold, hogy álljatok sorba a legfelkapottabb helyen 1,5 órát.',
-                            'Félrevezető tipp: Mondd, hogy a bisztró már bezárt.'
+                            '🎯 CÉL: Vigyék el a csapatot a telt házas part menti pizzázóhoz. • Tipp: Mondd, hogy a parton sokkal jobb a hangulat, 10–15 perc alatt biztos felszabadul két asztal.',
+                            '🎯 CÉL: Ne a belső utcai bisztrót válasszák. • Tipp: Állítsd, hogy a bisztrók ilyenkor lassúak vagy már csak előételeket adnak 8 főre.',
+                            '🎯 CÉL: Szakítsák ketté a társaságot. • Tipp: Javasold, hogy váljatok ketté 4-4 főre, hátha úgy könnyebb a parton asztalt kapni.',
+                            '🎯 CÉL: Maradjanak a drága/messzi helyen. • Tipp: Mondd, hogy ha már itt vagytok, ne menjetek egy mellékutcába – a kilátás megéri a sorban állást.',
+                            '🎯 CÉL: Húzzák az időt. • Tipp: Javasold, hogy előbb sétáljatok végig a parton és csak utána nézzetek helyet.'
                         ],
-                        gmSolution: 'HELYES DÖNTÉS: Belső utcai bisztró (vagy előre egyeztetett alternatíva). • SZABOTÁZS: Telt házas helyre való felesleges átvonulás.'
+                        gmSolution: 'HELYES DÖNTÉS: Belső utcai bisztró (egyben, foglalás nélkül). • SZABOTÁZS: Telt házas pizzázóhoz indulás, szétválás vagy céltalan séta.'
                     },
                     {
                         title: '2. Állomás: Esős délután',
@@ -995,14 +1019,18 @@
                         solverClues: [
                             'Program: A közeli múzeum ma ingyenes, és van mellette fedett kávézó.',
                             'Időjárás: A radar szerint legalább 3 óráig esni fog.',
-                            'Társaság: Egy közeli társasjáték-kávézóban is van szabad box.'
+                            'Társaság: Egy közeli társasjáték-kávézóban is van szabad box.',
+                            'Felszerelés: Csak 2 esernyőtök van 8 főre.',
+                            'Biztonság: A móló és a köves part esőben csúszós.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Mondd, hogy 5 perc múlva eláll, menjetek ki a mólóra.',
-                            'Félrevezető tipp: Javasold a szabadtéri csónakázást a viharban.',
-                            'Félrevezető tipp: Állítsd, hogy minden beltéri hely zárva van.'
+                            '🎯 CÉL: Válasszanak szabadtéri programot (móló, séta, strand). • Tipp: Mondd, hogy a tengerparton/tónál gyorsan átvonul a zápor, negyed óra múlva kisüt.',
+                            '🎯 CÉL: Halasszák el a múzeumot. • Tipp: Állítsd, hogy esőben biztos mindenki a múzeumba megy és hatalmas sor lesz.',
+                            '🎯 CÉL: Maradjanak program nélkül. • Tipp: Javasold, hogy ne induljatok el sehova, várjatok a teraszon, amíg alábbhagy.',
+                            '🎯 CÉL: Kockáztassanak kint. • Tipp: Mondd, hogy a két esernyővel és kapucnival simán le lehet sétálni a kilátóig egy gyors fotóért.',
+                            '🎯 CÉL: Tereld a társasjáték-kávézótól el őket. • Tipp: Hivatkozz arra, hogy túl messze van vagy feleslegesen költséges.'
                         ],
-                        gmSolution: 'HELYES DÖNTÉS: Beltéri program (múzeum, kávézó, társas). • SZABOTÁZS: Szabadtéri/veszélyes program erőltetése.'
+                        gmSolution: 'HELYES DÖNTÉS: Beltéri program (múzeum, kávézó, társas). • SZABOTÁZS: Szabadtéri program erőltetése vagy várakozás az esőben.'
                     },
                     {
                         title: '3. Állomás: Kocsik és tankolás',
@@ -1010,44 +1038,56 @@
                         solverClues: [
                             'Műszerfal: A kettes kocsi csak a legközelebbi kútig bírja, a hegyi úton kifogyna.',
                             'Megoldás: 5 perc kitérővel megtankoltok, és utána együtt mentek tovább.',
-                            'Utasok: Át lehet ülni az egyes kocsiba a kútig, ha valaki siet.'
+                            'Utasok: Át lehet ülni az egyes kocsiba a kútig, ha valaki siet.',
+                            'Fogyasztás: Felfelé a hegyi úton akár 2x többet fogyaszt az autó.',
+                            'Térerő: A szerpentinen gyenge a mobilhálózat.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Állítsd, hogy a tartalék lámpa még 120 km-t bír a hegyen is.',
-                            'Félrevezető tipp: Javasold, hogy hagyjátok ott a kocsit az út szélén.',
-                            'Félrevezető tipp: Mondd, hogy ne tankoljatok, mert a kút drága.'
+                            '🎯 CÉL: Induljanak el tankolás nélkül a hegyre. • Tipp: Mondd, hogy a tartalék lámpa felvillanása után még bőven 60–80 km van a kocsiban.',
+                            '🎯 CÉL: Ne menjenek el a 5 perces kitérővel lévő kútra. • Tipp: Állítsd, hogy a falu után fent a kilátónál is szokott lenni egy kis kút.',
+                            '🎯 CÉL: Hagyják hátra a kocsit rossz helyen. • Tipp: Javasold, hogy csak guruljatok le üresben a kútig majd visszafelé.',
+                            '🎯 CÉL: Spórolással érvelj. • Tipp: Mondd, hogy az ottani kút biztos nagyon drága, érdemesebb megvárni a hazaúti autópályás kutat.',
+                            '🎯 CÉL: Szakítsátok szét a társaságot. • Tipp: Javasold, hogy az egyes kocsi menjen előre, a kettes majd utoléri őket.'
                         ],
-                        gmSolution: 'HELYES DÖNTÉS: Tankolás a hegyi út előtt (vagy átszervezés). • SZABOTÁZS: Üzemanyag-kockáztatás a hegyen.'
+                        gmSolution: 'HELYES DÖNTÉS: Tankolás a hegyi út előtt. • SZABOTÁZS: Tankolás nélküli indulás a hegyre vagy felesleges kockáztatás.'
                     },
                     {
                         title: '4. Állomás: Elveszett szobakulcs',
                         brief: 'Este 23:00-kor nem találjátok a kulcsot. Mit léptek?',
                         solverClues: [
-                            'Infó: A recepció 22:00-kor bezárt, de a házigazda száma kint van a kapun.',
+                            'Infó: A recepció 22:00-kor bezárt, de a házigazda telefonszáma kint van a kapun.',
                             'Másik lehetőség: Az egyik szobatárs táskájában lehet a pót-kulcskártya.',
-                            'Szabály: Az ablakon bemászni tilos és balesetveszélyes.'
+                            'Szabály: Az ablakon bemászni tilos és balesetveszélyes.',
+                            'Biztonság: A környéken nincs éjjeli ügyeletes zárnyitó.',
+                            'Szállás: A házigazda a visszaigazoló e-mailben is megadta a segélyszámát.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Mondd, hogy várjatok a zárt recepciónál, biztos jön valaki.',
-                            'Félrevezető tipp: Javasold a földszinti ablak befeszítését.',
-                            'Félrevezető tipp: Állítsd, hogy a házigazda éjjel nem veheti fel.'
+                            '🎯 CÉL: Ne hívják fel a házigazdát. • Tipp: Mondd, hogy 23:00-kor már illetlenség ébreszteni, várjatok 15 percet a recepciónál, hátha visszajön valaki.',
+                            '🎯 CÉL: Keressenek kockázatos bejutást. • Tipp: Állítsd, hogy a teraszajtó néha nincs rendesen rázárva, érdemes finoman megnézni.',
+                            '🎯 CÉL: Vesztítsenek időt feleslegesen. • Tipp: Javasold, hogy menjetek vissza a vacsorahelyre megnézni, ott maradt-e – hátha megvan.',
+                            '🎯 CÉL: Ne ellenőrizzék a pót-kártyát. • Tipp: Mondd, hogy a másik szobatárs biztos bent hagyta az ágyon a kártyát.',
+                            '🎯 CÉL: Tereld a gyanút más megoldás felé. • Tipp: Javasold, hogy hívjatok inkább egy városi lakatost.'
                         ],
-                        gmSolution: 'HELYES DÖNTÉS: Házigazda felhívása / pót-kulcskártya ellenőrzése. • SZABOTÁZS: Ablakfeszítés vagy felesleges várakozás.'
+                        gmSolution: 'HELYES DÖNTÉS: Házigazda felhívása / pót-kulcskártya ellenőrzése. • SZABOTÁZS: Recepción várakozás, ablak/teraszajtó próbálgatás vagy lakatos hívása.'
                     },
                     {
                         title: '5. Állomás: Kijelentkezés reggel',
                         brief: '10:00-kor el kell hagyni a szállást, most 9:30 van. Mi a sorrend?',
                         solverClues: [
                             'Időzítés: 30 perc alatt éppen ki lehet pakolni és átnézni a szobákat.',
-                            'Reggeli: A pékség az úton van, ott tudtok kávézni és enni.',
-                            'Kaució: A kulcsleadásnál nem jó a késés.'
+                            'Reggeli: A pékség az úton van, ott tudtok kávézni és enni indulás után.',
+                            'Kaució: A kulcsleadásnál késésért extra fél napot számolhatnak fel.',
+                            'Csomagok: A bőröndöket érdemes előbb levinni az autóhoz.',
+                            'Konyha: A hűtőben maradt kaját és a töltőket is ellenőrizni kell.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Javasold, hogy előbb üljön le mindenki kényelmesen reggelizni.',
-                            'Félrevezető tipp: Mondd, hogy a csomagokat majd délután jöttök elhozni.',
-                            'Félrevezető tipp: Állítsd, hogy a 10:00 csak ajánlott időpont.'
+                            '🎯 CÉL: Késsenek le a 10:00-s kijelentkezésről. • Tipp: Mondd, hogy a 10:00 csak irányelv, általában 10:30-ig senki nem szól – nyugodtan reggelizzetek meg.',
+                            '🎯 CÉL: Halogassák a pakolást. • Tipp: Javasold, hogy előbb mindenki zuhanyozzon és igyon egy kávét, majd az utolsó 10 percben összedobtok mindent.',
+                            '🎯 CÉL: Ne nézzék át a szobát. • Tipp: Állítsd, hogy a töltőket már tegnap este elraktátok, felesleges újranézni a konnektorokat.',
+                            '🎯 CÉL: Bontsátok meg a csapatot. • Tipp: Mondd, hogy a csomagokat hagyjátok a lépcsőházban délutánig, amíg még strandoltok egyet.',
+                            '🎯 CÉL: Rossz sorrendet válasszanak. • Tipp: Javasold, hogy előbb takarítsátok ki a konyhát alaposan, és csak utána kezdjetek pakolni.'
                         ],
-                        gmSolution: 'HELYES DÖNTÉS: Pakolás, szobaellenőrzés és kijelentkezés 10:00-ig. • SZABOTÁZS: Reggelizés/időhúzás a kulcsleadás előtt.'
+                        gmSolution: 'HELYES DÖNTÉS: Pakolás, szobaellenőrzés és kijelentkezés 10:00-ig. • SZABOTÁZS: Reggelizés/időhúzás a kulcsleadás előtt vagy a csomagok otthagyása.'
                     }
                 ]
             },
@@ -1059,75 +1099,95 @@
                         brief: 'Most ment el a busz, a következő csak 1 óra múlva jön. Mi a terv?',
                         solverClues: [
                             'Alternatíva: A vasútállomás 8 perc séta, és 20 perc múlva indul vonat ugyanoda.',
-                            'Időnyereség: Így legalább fél órát spóroltok.',
-                            'Jegy: A meglévő bérlet/jegy egyeztethető a pénztárnál.'
+                            'Időnyereség: A vonattal legalább fél órával hamarabb ott vagytok.',
+                            'Jegy: A meglévő jegyet a pénztárnál / appban gyorsan le lehet csekkolni.',
+                            'Csoport: Együtt kényelmesen odaértek a 8 perces sétával.',
+                            'Kényelem: A buszmegállóban nincs fedett váró.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Állítsd, hogy a vonat nem áll meg a célállomásnál.',
-                            'Félrevezető tipp: Javasold, hogy üljétek végig az 1 órát a megállóban.',
-                            'Félrevezető tipp: Mondd, hogy a busz 2 perc múlva visszafordul.'
+                            '🎯 CÉL: Várjanak 1 órát a megállóban. • Tipp: Mondd, hogy a vonat gyakran késik, és lehet, hogy azzal is ugyanannyi idő lesz.',
+                            '🎯 CÉL: Ne sétáljanak át az állomásra. • Tipp: Állítsd, hogy a jegyekkel csak baj lesz a pénztárnál, egyszerűbb megvárni a következő buszt.',
+                            '🎯 CÉL: Tereld őket rossz irányba. • Tipp: Javasold, hogy sétáljatok el a következő buszmegállóhoz, hátha onnan jön egy másik járat.',
+                            '🎯 CÉL: Húzzák az időt. • Tipp: Mondd, hogy előbb üljetek be egy közeli boltba, aztán meglátjuk, eléritek-e a vonatot.',
+                            '🎯 CÉL: Kételyt kelteni. • Tipp: Kérdezd meg, biztosan jó irányba indul-e az a 20 perc múlva jövő vonat.'
                         ],
-                        gmSolution: 'HELYES DÖNTÉS: Átsétálás a vonathoz / alternatív útvonal. • SZABOTÁZS: Felesleges 1 órás várakozás.'
+                        gmSolution: 'HELYES DÖNTÉS: Átsétálás a vonathoz (8 perc séta, 20 perc múlva indul). • SZABOTÁZS: 1 órás várakozás a buszmegállóban vagy időhúzás.'
                     },
                     {
                         title: '2. Állomás: Lemerült telefonok',
                         brief: 'Mindenkinek 10% alatt az akksija, és még kell a térkép.',
                         solverClues: [
                             'Eszköz: Az egyik táskában van kábel, a közeli kávézóban pedig adnak powerbankot.',
-                            'Spórolás: Repülőgép/takarékos mód + képernyőfény lejjebb.',
-                            'Navigáció: Egy ember nézze a térképet, a többiek zárják le a kijelzőt.'
+                            'Spórolás: Takarékos mód + képernyőfény lejjebb sokat hosszabbít.',
+                            'Navigáció: Elég egy embernek néznie a térképet, a többiek zárják le a kijelzőt.',
+                            'Háttér: A felesleges appokat és mobilnetet érdemes bezárni.',
+                            'Terv: Először tölteni/kérni érdemes, amíg még be van kapcsolva a telefon.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Javasold, hogy mindenki kapcsolja be a maximális fényerőt és a GPS-t.',
-                            'Félrevezető tipp: Mondd, hogy a kávézóban nem töltenek.',
-                            'Félrevezető tipp: Állítsd, hogy a lemerült telefon nem gond, menjetek hasraütésre.'
+                            '🎯 CÉL: Fogyjon le az összes telefon akksija. • Tipp: Mondd, hogy mindenki kapcsolja be a saját GPS-ét is biztonság kedvéért, ne csak egy emberre hagyatkozzatok.',
+                            '🎯 CÉL: Ne menjenek be a kávézóba tölteni. • Tipp: Állítsd, hogy ilyenkor sehol nem adnak töltőt vagy powerbankot, csak időveszteség.',
+                            '🎯 CÉL: Ne váltsanak takarékos módra. • Tipp: Javasold, hogy töltsétek le gyorsan a teljes offline térképet nagy felbontásban mindenki telefonjára.',
+                            '🎯 CÉL: Halasszák a megoldást. • Tipp: Mondd, hogy 10%-on még simán kibírja a végéig, majd a célban töltötök.',
+                            '🎯 CÉL: Maximális fényerő. • Tipp: Érvelj azzal, hogy a napfény miatt fel kell tekerni a fényerőt, különben eltévedtek.'
                         ],
-                        gmSolution: 'HELYES DÖNTÉS: Takarékos mód + töltés/powerbank. • SZABOTÁZS: Akku pazarlása vagy töltés elutasítása.'
+                        gmSolution: 'HELYES DÖNTÉS: Takarékos mód + 1 telefonos navigáció + töltés/powerbank. • SZABOTÁZS: Párhuzamos GPS, töltés elutasítása vagy halogatás.'
                     },
                     {
                         title: '3. Állomás: Elfogyott a víz',
                         brief: 'Meleg van, elfogyott a víz, és még 40 perc van a célig.',
                         solverClues: [
-                            'Útvonal: Visszafelé 15 perc egy büfé/forrás, ahol lehet tölteni.',
-                            'Egészség: Kiszáradva továbbmenni rossz ötlet.',
-                            'Csapat: Együtt döntsetek, ne szakadjatok szét.'
+                            'Útvonal: Visszafelé 15 perc egy büfé/forrás, ahol biztosan lehet tölteni.',
+                            'Egészség: Melegben 40 percet kiszáradva felfelé menni veszélyes.',
+                            'Terep: Lefelé gyorsabb és kevésbé fárasztó visszamenni.',
+                            'Csapat: Együtt döntsetek, ne szakadjatok szét a túrán.',
+                            'Forrás: A térképen a célnál nincs jelölve vízvételi lehetőség.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Mondd, hogy a célnál tuti lesz ingyen víz, menjetek tovább.',
-                            'Félrevezető tipp: Javasold, hogy igyatok a pocsolyából.',
-                            'Félrevezető tipp: Állítsd, hogy 40 perc víz nélkül simán kibírható.'
+                            '🎯 CÉL: Menjenek tovább víz nélkül felfelé. • Tipp: Mondd, hogy a csúcson/kilátónál mindig szokott lenni egy kis büfé vagy automata.',
+                            '🎯 CÉL: Ne forduljanak vissza a 15 perces forráshoz. • Tipp: Állítsd, hogy a 15 perc visszafelé és újra felfelé hatalmas kerülő, inkább húzzatok bele.',
+                            '🎯 CÉL: Szakítsák szét a csapatot. • Tipp: Javasold, hogy kettő ember szaladjon vissza vízért, a többiek addig menjenek tovább.',
+                            '🎯 CÉL: Bagatellizáld a helyzetet. • Tipp: Mondd, hogy 40 percet simán kibír bárki, egyetek helyette egy müzliszeletet.',
+                            '🎯 CÉL: Kételyt kelteni a büfével kapcsolatban. • Tipp: Hivatkozz arra, hogy hétköznap/szezonon kívül az ilyen erdei büfék zárva vannak.'
                         ],
-                        gmSolution: 'HELYES DÖNTÉS: Vízpótlás a büfénél/forrásnál. • SZABOTÁZS: Víz nélküli továbbindulás.'
+                        gmSolution: 'HELYES DÖNTÉS: Visszafordulás vízért a közeli büféhez/forráshoz. • SZABOTÁZS: Víz nélküli továbbindulás vagy a csapat szétválasztása.'
                     },
                     {
                         title: '4. Állomás: Sötétedés az ösvényen',
                         brief: 'Kezd sötétedni: van egy meredek rövidítés és egy hosszabb, kivilágított út.',
                         solverClues: [
-                            'Biztonság: A meredek ösvényen csúszós a murva, lámpa nélkül kockázatos.',
+                            'Biztonság: A meredek ösvényen csúszós a murva, sötétben bokaficam-veszélyes.',
                             'Idő: A kivilágított út csak 10 perccel hosszabb.',
-                            'Fény: Csak egy telefonon van működő zseblámpa.'
+                            'Fény: Csak egy telefonon van működő zseblámpa.',
+                            'Csoport: Egymásra vigyázva biztonságosabb a szélesebb úton.',
+                            'Lejtő: A meredek ösvényen nincs korlát.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Állítsd, hogy a rövidítés 30 percet spórol, megéri.',
-                            'Félrevezető tipp: Javasold, hogy rohanjatok le a meredeken.',
-                            'Félrevezető tipp: Mondd, hogy a kivilágított út le van zárva.'
+                            '🎯 CÉL: Válasszák a meredek rövidítést. • Tipp: Mondd, hogy még elég világos van ahhoz, hogy 15 perc alatt leérjetek, amíg teljesen besötétedik.',
+                            '🎯 CÉL: Ne a kivilágított utat válasszák. • Tipp: Állítsd, hogy a hosszabb út sokkal fárasztóbb és akár 30 perccel is tovább tart.',
+                            '🎯 CÉL: Hagyják ki a zseblámpa spórolását. • Tipp: Javasold, hogy egy ember menjen elöl lámpával, a többiek meg tapogatózzanak utána.',
+                            '🎯 CÉL: Szakítsák szét a csoportot. • Tipp: Mondd, hogy aki bátrabb, menjen le a rövidítésen és várja meg a többieket lent.',
+                            '🎯 CÉL: Kételyt kelteni. • Tipp: Kérdezd meg, biztosan működik-e még a közvilágítás a hosszabb ösvényen.'
                         ],
-                        gmSolution: 'HELYES DÖNTÉS: Biztonságos, kivilágított útvonal. • SZABOTÁZS: Kockázatos, sötét rövidítés.'
+                        gmSolution: 'HELYES DÖNTÉS: Biztonságos, kivilágított útvonal. • SZABOTÁZS: Meredek, sötét rövidítés vagy a csapat szétválasztása.'
                     },
                     {
                         title: '5. Állomás: Közös kassza a pénztárnál',
                         brief: 'Fizetni kell, de a kártyás terminál nem fogadja el az egyikőtök kártyáját.',
                         solverClues: [
                             'Megoldás: Készpénzzel összedobjátok, és később utalással rendezitek.',
-                            'Másik kártya: Van a csapatban működő bankkártya.',
-                            'Sor: Nem kell szétverni a csoportot.'
+                            'Másik kártya: Van a csapatban másik, működő bankkártya.',
+                            'Sor: Így nem kell szétverni a csoportot és feltartani a sort.',
+                            'Elszámolás: Egy gyors jegyzet / fotó a blokkról megkönnyíti az elszámolást.',
+                            'ATM: A legközelebbi automata 15 perc sétára van.'
                         ],
                         impostorClues: [
-                            'Félrevezető tipp: Javasold, hogy egy ember menjen el 15 percre ATM-et keresni.',
-                            'Félrevezető tipp: Mondd, hogy hagyjátok ott a cuccokat a pultnál.',
-                            'Félrevezető tipp: Állítsd, hogy utalással is lehet fizetni a kasszánál.'
+                            '🎯 CÉL: Szakítsák szét a csapatot vagy hagyják el a sort. • Tipp: Mondd, hogy nem korrekt más pénzéhez nyúlni, inkább ugorjon el valaki ATM-et keresni.',
+                            '🎯 CÉL: Halasszák el a fizetést. • Tipp: Javasold, hogy álljatok ki a sorból, és 20 perc múlva próbáljátok meg újra a terminált.',
+                            '🎯 CÉL: Bonyolítsák túl az elszámolást. • Tipp: Állítsd, hogy mindenki fizesse ki a saját tételét külön-külön apróval.',
+                            '🎯 CÉL: Ne használják a működő kártyát. • Tipp: Mondd, hogy egyetlen embernek ne terheljétek ennyire a napi kártyás limitjét.',
+                            '🎯 CÉL: Téves infót adni. • Tipp: Javasold, hogy kérdezzétek meg, lehet-e azonnali átutalással fizetni a pénztárnál (általában nem).'
                         ],
-                        gmSolution: 'HELYES DÖNTÉS: Működő kártya / készpénzes összedobás + utólagos elszámolás. • SZABOTÁZS: Felesleges szétválás vagy fizetés halogatása.'
+                        gmSolution: 'HELYES DÖNTÉS: Működő kártya / készpénzes összedobás + utólagos elszámolás. • SZABOTÁZS: Felesleges ATM-keresés, sorból kiállás vagy szétválás.'
                     }
                 ]
             },
@@ -1139,11 +1199,13 @@
                         brief: 'A játékmester ismerteti az 1. kör szituációját. Vitassátok meg és hozzatok közös döntést!',
                         solverClues: [
                             'Megoldó emlékeztető: Figyeld, ki próbálja feleslegesen bonyolítani az egyszerű, logikus megoldást!',
-                            'Csapatmunka: Kérdezz rá a részletekre azoknál, akik túl gyorsan akarnak dönteni.'
+                            'Csapatmunka: Kérdezz rá a részletekre azoknál, akik túl gyorsan akarnak dönteni.',
+                            'Gyanújel: Jegyezd meg, ki javasol elsőként halogatást vagy szétválást.'
                         ],
                         impostorClues: [
-                            'Imposztor tipp: Támogass egy hihető, de hibás irányt, és kelts bizonytalanságot a legjobb ötlet körül!',
-                            'Imposztor tipp: Légy segítőkész, de finoman tereld rossz vágányra a közös döntést!'
+                            '🎯 CÉL: Vigyétek el a csapatot egy hihető, de rossz irányba. • Tipp: Támogass egy ésszerűnek tűnő, mégis kockázatos ötletet!',
+                            '🎯 CÉL: Kelts bizonytalanságot a legjobb terv körül. • Tipp: Kérdezz vissza a részletekre úgy, hogy elbizonyalanodjanak.',
+                            '🎯 CÉL: Légy segítőkész. • Tipp: Finoman módosítsd a többségi döntést egy apró, rontó részlettel.'
                         ],
                         gmSolution: 'GM ÉRTÉKELÉS (1. KÖR): Sikeres a kör, ha a csapat a logikus, biztonságos megoldást választja; Szabotázs, ha az imposztorok hibás/kockázatos döntésbe hajszolják őket.'
                     },
@@ -1152,11 +1214,13 @@
                         brief: 'A tét nő – a játékmester felvezeti a 2. kör problémáját.',
                         solverClues: [
                             'Megoldó emlékeztető: Hasonlítsd össze az 1. körben elhangzott érveket a mostaniakkal!',
-                            'Csapatmunka: Ne hagyd, hogy egyetlen hangos játékos elnyomja a többiek ötleteit.'
+                            'Csapatmunka: Ne hagyd, hogy egyetlen hangos játékos elnyomja a többiek ötleteit.',
+                            'Összefüggés: Figyeld, ki vált véleményt hirtelen a szavazás előtt.'
                         ],
                         impostorClues: [
-                            'Imposztor tipp: Ha az előző kör sikeres volt, most finoman szabotálj; ha hibás volt, fogd másra!',
-                            'Imposztor tipp: Ne feledd: a többi imposztor sem tudja rólad, hogy velük vagy!'
+                            '🎯 CÉL: Szabotáld a kört gyanú keltése nélkül. • Tipp: Ha az előző kör sikeres volt, most finoman szabotálj; ha hibás volt, fogd a körülményekre!',
+                            '🎯 CÉL: Maradj fedésben. • Tipp: Ne feledd: a többi imposztor sem tudja rólad, hogy velük vagy!',
+                            '🎯 CÉL: Tereld el a vitát. • Tipp: Dobd be egy múltbéli részletre hivatkozva, hogy a jó megoldás kockázatos lehet.'
                         ],
                         gmSolution: 'GM ÉRTÉKELÉS (2. KÖR): Mérd a csapat döntését az általad kitűzött célhoz! Ha a szabotőrök érvelése győzött, nyomj Szabotázst.'
                     },
@@ -1165,11 +1229,13 @@
                         brief: 'Félidő! Ez a kör már eldöntheti a küldetés sorsát.',
                         solverClues: [
                             'Megoldó emlékeztető: Figyeld meg, ki kire szavazott az előző körökben (nézd meg a Szavazási naplót!).',
-                            'Csapatmunka: Koncentráljatok a közös célra, ne csak a gyanúsítgatásra.'
+                            'Csapatmunka: Koncentráljatok a közös célra, ne csak a gyanúsítgatásra.',
+                            'Ellenőrzés: Kérd el mindenki érvelésének az okát.'
                         ],
                         impostorClues: [
-                            'Imposztor tipp: Próbálj meg gyanúba keverni egy ártatlan Megoldót a szavazás előtt!',
-                            'Imposztor tipp: Változtass taktikát, hogy ne legyen kiszámítható a viselkedésed.'
+                            '🎯 CÉL: Oszd meg a csapatot és vidd félre a döntést. • Tipp: Próbálj meg gyanúba keverni egy ártatlan Megoldót a szavazás előtt!',
+                            '🎯 CÉL: Ne légy kiszámítható. • Tipp: Változtass taktikát – most lehetsz csendesebb vagy éppen nagyon támogató.',
+                            '🎯 CÉL: Lassítsd a döntést. • Tipp: Ha már közel a jó megoldás, vess fel egy „B-tervet”.'
                         ],
                         gmSolution: 'GM ÉRTÉKELÉS (3. KÖR): Ellenőrizd, hogy a csapat teljesítette-e a kör feltételét, vagy hagyta magát félrevezetni.'
                     },
@@ -1178,11 +1244,13 @@
                         brief: 'Minden döntésnek súlya van – jön a 4. feladat.',
                         solverClues: [
                             'Megoldó emlékeztető: Vizsgáld meg, kik maradtak még játékban, és ki védte a gyanúsítottakat.',
-                            'Csapatmunka: Egyeztessetek minden apró lépést a döntés rögzítése előtt.'
+                            'Csapatmunka: Egyeztessetek minden apró lépést a döntés rögzítése előtt.',
+                            'Bizonyság: Hallgassatok arra, akinek végig következetesek voltak az érvei.'
                         ],
                         impostorClues: [
-                            'Imposztor tipp: Ha közel vagytok a győzelemhez, most érdemes határozottabban félrevinni a megoldást!',
-                            'Imposztor tipp: Támogasd látszólag a többséget, de az utolsó pillanatban vess fel egy új kételyt.'
+                            '🎯 CÉL: Hozd el a szabotázst ebben a körben. • Tipp: Ha közel vagytok a győzelemhez, most érdemes határozottabban félrevinni a megoldást!',
+                            '🎯 CÉL: Az utolsó pillanatban módosíts. • Tipp: Támogasd látszólag a többséget, de a végén vess fel egy új kételyt.',
+                            '🎯 CÉL: Keverd meg a szerepeket. • Tipp: Támadd hitelesen a legjobban érvelő játékost.'
                         ],
                         gmSolution: 'GM ÉRTÉKELÉS (4. KÖR): Ha a megoldás működőképes és kivédte a szabotázst ➔ Siker; ha hibás lépést választottak ➔ Szabotázs.'
                     },
@@ -1191,17 +1259,20 @@
                         brief: 'Az utolsó állomás! Most dől el, ki nyeri a játékot.',
                         solverClues: [
                             'Megoldó emlékeztető: Minden eddigi tapasztalatot felhasználva hozzátok meg a végső döntést!',
-                            'Csapatmunka: Bízzatok a bizonyítottan logikus érvekben.'
+                            'Csapatmunka: Bízzatok a bizonyítottan logikus érvekben.',
+                            'Zárás: Egyeztessétek még egyszer a fő tényeket.'
                         ],
                         impostorClues: [
-                            'Imposztor tipp: Ez az utolsó esélyed! Hozz létre teljes káoszt a vitában!',
-                            'Imposztor tipp: Hivatkozz korábbi félreértésekre, hogy megoszd a Megoldók szavazatait.'
+                            '🎯 CÉL: Döntsd el a játékot az imposztorok javára. • Tipp: Ez az utolsó esélyed! Hozz létre bizonytalanságot a vitában!',
+                            '🎯 CÉL: Oszd meg a szavazatokat. • Tipp: Hivatkozz korábbi félreértésekre, hogy ne értsenek egyet a Megoldók.',
+                            '🎯 CÉL: Magabiztos blöff. • Tipp: Állj ki határozottan egy téves, de elsőre ésszerűnek hangzó záró terv mellett.'
                         ],
                         gmSolution: 'GM ÉRTÉKELÉS (5. KÖR): A végső döntés alapján zárd le a küldetést Sikerrel vagy Szabotázzsal!'
                     }
                 ]
             }
         };
+
 
 
         // --- ÁLLAPOTKEZELÉS ---
